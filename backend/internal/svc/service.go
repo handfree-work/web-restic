@@ -9,8 +9,9 @@ import (
 )
 
 type ServiceContext struct {
-	Db      *gorm.DB
-	Auth    web_.Config
-	Plugins *plugin.Registry
-	Restic  config.ResticConfig
+	Db              *gorm.DB
+	Auth            web_.Config
+	Plugins         *plugin.Registry
+	Restic          config.ResticConfig
+	PluginMasterKey string
 }

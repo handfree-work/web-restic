@@ -1,11 +1,11 @@
 <template>
   <section class="about-page">
     <div class="about-header">
-      <div class="brand-mark"><img :src="envRef.LOGO_PATH" alt="OctoBackup logo" /></div>
+      <div class="brand-mark"><img :src="envRef.LOGO_PATH" alt="OctoBack logo" /></div>
       <div>
-        <div class="eyebrow">ABOUT OctoBackup</div>
+        <div class="eyebrow">ABOUT OctoBack</div>
         <h1>把 Restic 变成团队可用的备份服务</h1>
-        <p>OctoBackup 是一个轻量、可自托管的远程备份管理系统，帮助你用清晰的界面管理备份基础设施。</p>
+        <p>OctoBack 是一个轻量、可自托管的远程备份管理系统，帮助你用清晰的界面管理备份基础设施。</p>
       </div>
     </div>
     <div class="about-grid">
@@ -27,7 +27,7 @@
         <a-button type="primary" @click="router.push('/sys/repository')">前往存储仓库</a-button>
       </article>
     </div>
-    <footer>OctoBackup · 远程备份管理 · v{{ version }}</footer>
+    <footer>OctoBack · 远程备份管理 · v{{ version }}</footer>
   </section>
 </template>
 <script lang="ts" setup>

@@ -1,7 +1,7 @@
 export default {
   loginType: {
     password: "密码登录",
-    sms: "手机号登录",
+    sms: "手机号登录"
   },
   usernamePlaceholder: "请输入用户名/邮箱/手机号",
   passwordPlaceholder: "请输入密码",
@@ -11,6 +11,21 @@ export default {
   forgotPassword: "忘记密码？",
   forgotAdminPassword: "忘记管理员密码？",
   registerLink: "注册",
+  loginTab: "用户名密码登录",
+  smsLoginTab: "短信验证码登录",
+  unsupported: "暂不支持",
+  usernamePlaceholderShort: "请输入用户名",
+  imageCodePlaceholder: "请输入图片验证码",
+  smsCodePlaceholder: "短信验证码",
+  smsCodeRequired: "请输入短信验证码",
+  sendCode: "发送",
+  loginUsernameRequired: "请输入用户名",
+  loginPasswordRequired: "请输入登录密码",
+  loginMobileRequired: "请输入登录手机号",
+  loginFailed: "登录失败，请检查用户名和密码",
+  registerSuccess: "注册成功，请登录",
+  registerFailed: "注册失败，请稍后重试",
+  confirmPasswordMismatch: "两次输入的密码不一致",
 
   smsTab: "手机号登录/注册",
   passwordTab: "密码登录",
@@ -82,6 +97,6 @@ export default {
     passwordMismatch: "两次输入密码不一致",
     smsCodeRequired: "请输入短信验证码",
     emailCodeRequired: "请输入邮件验证码",
-    captchaRequired: "请通过验证码",
-  },
+    captchaRequired: "请通过验证码"
+  }
 };

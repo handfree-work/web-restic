@@ -3,11 +3,11 @@
     <div class="dashboard-header">
       <div>
         <h1>
-          备份概览 <small v-if="settingStore.version">v{{ settingStore.version }}</small>
+          {{ t("octo.home.title") }} <small v-if="settingStore.version">v{{ settingStore.version }}</small>
         </h1>
-        <p>查看当前 octo-backup 实例的资源配置情况。</p>
+        <p>{{ t("octo.home.subtitle") }}</p>
       </div>
-      <a-button type="primary" @click="go('/sys/repository')"><fs-icon icon="lucide:plus" /> 添加存储仓库</a-button>
+      <a-button type="primary" @click="go('/sys/repository')"><fs-icon icon="lucide:plus" /> {{ t("octo.home.addRepository") }}</a-button>
     </div>
 
     <div class="stat-grid">
@@ -22,16 +22,18 @@
     </div>
 
     <div class="content-grid">
-      <a-card title="系统状态" class="status-card">
-        <template #extra><a-tag color="default">当前实例</a-tag></template>
+      <a-card :title="t('octo.home.systemStatus')" class="status-card">
+        <template #extra
+          ><a-tag color="default">{{ t("octo.home.currentInstance") }}</a-tag></template
+        >
         <div class="status-empty">
           <div class="status-icon"><fs-icon icon="lucide:activity" /></div>
-          <strong>{{ repositoryCount > 0 ? "已配置存储仓库" : "等待配置存储仓库" }}</strong>
-          <span>{{ repositoryCount > 0 ? `当前有 ${repositoryCount} 个仓库可用。` : "配置仓库后，备份任务和快照统计会显示在这里。" }}</span>
-          <a-button v-if="repositoryCount === 0" type="link" @click="go('/sys/repository')">前往配置</a-button>
+          <strong>{{ repositoryCount > 0 ? t("octo.home.repositoriesReady") : t("octo.home.repositoriesWaiting") }}</strong>
+          <span>{{ repositoryCount > 0 ? t("octo.home.repositoriesAvailable", { count: repositoryCount }) : t("octo.home.configureRepositories") }}</span>
+          <a-button v-if="repositoryCount === 0" type="link" @click="go('/sys/repository')">{{ t("octo.home.configure") }}</a-button>
         </div>
       </a-card>
-      <a-card title="快速入口" class="quick-card">
+      <a-card :title="t('octo.home.quickLinks')" class="quick-card">
         <a-list :data-source="quickLinks" :split="true">
           <template #renderItem="{ item }"
             ><a-list-item class="quick-item" @click="go(item.path)"
@@ -43,9 +45,9 @@
       </a-card>
     </div>
 
-    <a-card title="数据说明" class="notice-card"
+    <a-card :title="t('octo.home.dataTitle')" class="notice-card"
       ><template #extra><fs-icon icon="lucide:info" /></template>
-      <p>数据来自当前实例的存储仓库、备份来源、备份计划和 Restic 快照记录。</p></a-card
+      <p>{{ t("octo.home.dataDescription") }}</p></a-card
     >
   </section>
 </template>
@@ -56,23 +58,25 @@ import { useRouter } from "vue-router";
 import { getPluginInstancePage, getPluginInstanceSnapshots } from "/@/views/sys/plugin/plugin-api";
 import { getBackupPlanPage } from "/@/views/sys/plan/api";
 import { useSettingStore } from "/@/store/modules/settings";
+import { useI18n } from "/@/locales";
 
 const router = useRouter();
 const settingStore = useSettingStore();
+const { t } = useI18n();
 const loading = ref(true);
 const repositoryCount = ref(0);
 const sourceCount = ref(0);
 const backupPlanCount = ref(0);
 const snapshotCount = ref(0);
 const stats = computed(() => [
-  { label: "存储仓库", value: repositoryCount.value, note: repositoryCount.value ? "已配置" : "尚未配置", icon: "lucide:database", loading: true },
-  { label: "备份主机", value: sourceCount.value, note: sourceCount.value ? "已接入" : "尚未配置", icon: "lucide:server", loading: true },
-  { label: "备份任务", value: backupPlanCount.value, note: backupPlanCount.value ? "已配置" : "尚未配置", icon: "lucide:calendar-check", loading: true },
-  { label: "恢复快照", value: snapshotCount.value, note: snapshotCount.value ? "可恢复" : "尚无快照", icon: "lucide:history", loading: true }
+  { label: t("octo.home.repositories"), value: repositoryCount.value, note: repositoryCount.value ? t("octo.home.configured") : t("octo.home.notConfigured"), icon: "lucide:database", loading: true },
+  { label: t("octo.home.sources"), value: sourceCount.value, note: sourceCount.value ? t("octo.home.connected") : t("octo.home.notConfigured"), icon: "lucide:server", loading: true },
+  { label: t("octo.home.plans"), value: backupPlanCount.value, note: backupPlanCount.value ? t("octo.home.configured") : t("octo.home.notConfigured"), icon: "lucide:calendar-check", loading: true },
+  { label: t("octo.home.snapshots"), value: snapshotCount.value, note: snapshotCount.value ? t("octo.home.restorable") : t("octo.home.noSnapshots"), icon: "lucide:history", loading: true }
 ]);
 const quickLinks = [
-  { title: "存储仓库", description: "管理 Local、SFTP、S3 和 MinIO 仓库", icon: "lucide:database", path: "/sys/repository" },
-  { title: "项目介绍", description: "了解 octo-backup 的定位和能力", icon: "lucide:circle-help", path: "/about/index" }
+  { title: t("octo.home.repositories"), description: t("octo.home.repositoryDescription"), icon: "lucide:database", path: "/sys/repository" },
+  { title: t("octo.home.about"), description: t("octo.home.aboutDescription"), icon: "lucide:circle-help", path: "/about/index" }
 ];
 function go(path: string) {
   router.push(path);

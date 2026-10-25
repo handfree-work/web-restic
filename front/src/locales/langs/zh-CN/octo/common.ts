@@ -8,18 +8,18 @@ export default {
       i18n: {
         name: "姓名",
         city: "城市",
-        status: "状态",
-      },
+        status: "状态"
+      }
     },
     login: {
       logoutTip: "确认",
-      logoutMessage: "确定要注销登录吗？",
-    },
+      logoutMessage: "确定要注销登录吗？"
+    }
   },
   fs: {
     rowHandle: {
-      title: "操作列",
-    },
+      title: "操作列"
+    }
   },
   close: "关闭",
   confirm: "确认",
@@ -33,7 +33,7 @@ export default {
     edit: "编辑",
     remove: "删除",
     addSuccess: "添加成功",
-    saveSuccess: "保存成功",
+    saveSuccess: "保存成功"
   },
   saveSuccess: "保存成功",
   cancel: "取消",
@@ -115,7 +115,7 @@ export default {
     pipelineId: "流水线Id",
     nextRunTime: "下次运行时间",
     projectName: "项目",
-    adminId: "管理员",
+    adminId: "管理员"
   },
   enterName: "请输入名称",
   prompt: "提示",
@@ -146,46 +146,46 @@ export default {
       centralizedManagement: "集中管理",
       statusMonitoring: "状态监控",
       costSaving: "节省成本",
-      secureReliable: "安全可靠",
+      secureReliable: "安全可靠"
     },
     features: {
       autoApply: {
         title: "全自动申请证书",
-        description: "支持 DNS-01、HTTP-01、CNAME 代理等多种域名验证方式",
+        description: "支持 DNS-01、HTTP-01、CNAME 代理等多种域名验证方式"
       },
       autoDeploy: {
         title: "全自动部署更新",
-        description: "支持 110+ 部署插件，覆盖主流云服务商",
+        description: "支持 110+ 部署插件，覆盖主流云服务商"
       },
       certFormats: {
         title: "多种证书格式",
-        description: "支持 pem、pfx、der、jks、p7b 多种格式",
+        description: "支持 pem、pfx、der、jks、p7b 多种格式"
       },
       wildcardSupport: {
         title: "泛域名支持",
-        description: "支持免费通配符域名，多域名打到一个证书",
+        description: "支持免费通配符域名，多域名打到一个证书"
       },
       notifications: {
         title: "多种通知方式",
-        description: "邮件、webhook、企微、钉钉、飞书等通知",
+        description: "邮件、webhook、企微、钉钉、飞书等通知"
       },
       security: {
         title: "安全保障",
-        description: "授权加密、2FA、密码防爆破，数据本地保存",
+        description: "授权加密、2FA、密码防爆破，数据本地保存"
       },
       databases: {
         title: "多数据库支持",
-        description: "支持 SQLite、PostgreSQL、MySQL 多种数据库",
+        description: "支持 SQLite、PostgreSQL、MySQL 多种数据库"
       },
       openApi: {
         title: "开放 API 接口",
-        description: "提供 RESTful API，方便集成到其他系统",
+        description: "提供 RESTful API，方便集成到其他系统"
       },
       siteMonitor: {
         title: "站点证书监控",
-        description: "定时监控证书过期时间，提前预警",
-      },
-    },
+        description: "定时监控证书过期时间，提前预警"
+      }
+    }
   },
   pluginCommon: {
     test: "测试",
@@ -208,7 +208,7 @@ export default {
     certNameHelper: "上传后证书显示名称",
     uploadSuccess: "上传成功",
     selectCertFirst: "请先选择域名证书",
-    targetStepNotFound: "找不到目标步骤，请先选择域名证书",
+    targetStepNotFound: "找不到目标步骤，请先选择域名证书"
   },
   captcha: {
     inputImageCode: "请输入图形验证码",
@@ -217,6 +217,6 @@ export default {
     verifySuccess: "验证成功",
     verifyFailed: "验证失败，请重试",
     loadFailed: "加载验证码失败",
-    notLoaded: "验证码未加载完成",
-  },
+    notLoaded: "验证码未加载完成"
+  }
 };

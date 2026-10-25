@@ -11,10 +11,10 @@ export function createCrudOptions(): CreateCrudOptionsRet<AuditLog> {
       rowHandle: { show: false },
       columns: {
         id: { title: "Id", type: "text", column: { width: 100 } },
-        operation: { title: "操作", type: "text", column: { width: 200 } },
-        username: { title: "用户", type: "text", search: { show: true }, column: { width: 100 } },
+        operation: { title: "操作", type: "text", column: { width: 400 } },
+        username: { title: "用户", type: "text", search: { show: true }, column: { width: 150 } },
         path: { title: "路径", type: "text", search: { show: true }, column: { width: 250 } },
-        ip: { title: "IP 地址", type: "text", column: { width: 100 } },
+        ip: { title: "IP 地址", type: "text", column: { width: 150 } },
         duration: { title: "耗时(ms)", type: "number" },
         createdAt: { title: "时间", type: "datetime" }
       } as any

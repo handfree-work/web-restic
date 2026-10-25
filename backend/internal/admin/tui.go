@@ -30,14 +30,14 @@ type uiLabels struct {
 func labelsForLocale(locale string) uiLabels {
 	if strings.HasPrefix(strings.ToLower(locale), "en") {
 		return uiLabels{
-			menuTitle: "OctoBackup Admin", reset: "Reset user password", quit: "Quit",
+			menuTitle: "OctoBack Admin", reset: "Reset user password", quit: "Quit",
 			username: "Username: ", password: "New password: ",
 			failed: "Operation failed: ", succeeded: "Password reset successfully. Press Esc to return.",
 			controls: "↑/k up  ↓/j down  Enter select  Ctrl+C quit",
 		}
 	}
 	return uiLabels{
-		menuTitle: "OctoBackup 管理菜单", reset: "重置用户密码", quit: "退出",
+		menuTitle: "OctoBack 管理菜单", reset: "重置用户密码", quit: "退出",
 		username: "用户名: ", password: "新密码: ",
 		failed: "操作失败: ", succeeded: "密码重置成功，按 Esc 返回菜单",
 		controls: "↑/k 上移  ↓/j 下移  Enter 选择  Ctrl+C 退出",

@@ -2,21 +2,21 @@
   <div class="main">
     <a-form ref="formRef" class="user-layout-login" name="custom-validation" :model="formState" :rules="rules" v-bind="layout" @finish="handleFinish" @finish-failed="handleFinishFailed">
       <a-form-item required has-feedback name="username">
-        <a-input v-model:value="formState.username" size="large" autocomplete="off">
+        <a-input v-model:value="formState.username" :placeholder="t('octo.auth.register.username')" size="large" autocomplete="off">
           <template #prefix>
             <span class="iconify" data-icon="ion:person" data-inline="false"></span>
           </template>
         </a-input>
       </a-form-item>
       <a-form-item has-feedback name="password">
-        <a-input-password v-model:value="formState.password" size="large" autocomplete="off">
+        <a-input-password v-model:value="formState.password" :placeholder="t('octo.auth.register.password')" size="large" autocomplete="off">
           <template #prefix>
             <span class="iconify" data-icon="ion:lock-closed" data-inline="false"></span>
           </template>
         </a-input-password>
       </a-form-item>
       <a-form-item has-feedback name="confirmPassword">
-        <a-input-password v-model:value="formState.confirmPassword" size="large" autocomplete="off">
+        <a-input-password v-model:value="formState.confirmPassword" :placeholder="t('octo.auth.register.confirmPassword')" size="large" autocomplete="off">
           <template #prefix>
             <span class="iconify" data-icon="ion:lock-closed" data-inline="false"></span>
           </template>
@@ -24,11 +24,11 @@
       </a-form-item>
 
       <a-form-item>
-        <a-button type="primary" size="large" html-type="submit" :loading="loading" class="login-button">注册</a-button>
+        <a-button type="primary" size="large" html-type="submit" :loading="loading" class="login-button">{{ t("octo.auth.register.submit") }}</a-button>
       </a-form-item>
 
       <a-form-item class="user-login-other">
-        <router-link class="register" :to="{ name: 'login' }"> 登录 </router-link>
+        <router-link class="register" :to="{ name: 'login' }">{{ t("octo.auth.register.login") }}</router-link>
       </a-form-item>
     </a-form>
   </div>
@@ -39,10 +39,12 @@ import * as UserApi from "/@/views/framework/auth/api";
 import router from "/@/router";
 import { utils } from "@fast-crud/fast-crud";
 import { message } from "ant-design-vue";
+import { useI18n } from "/@/locales";
 export default defineComponent({
   name: "RegisterPage",
   setup() {
     const loading = ref(false);
+    const { t } = useI18n();
     const formRef = ref();
     const formState = reactive({
       username: "",
@@ -55,26 +57,26 @@ export default defineComponent({
         {
           required: true,
           trigger: "change",
-          message: "请输入用户名"
+          message: t("octo.auth.register.usernameRequired")
         }
       ],
       password: [
         {
           required: true,
           trigger: "change",
-          message: "请输入密码"
+          message: t("octo.auth.register.passwordRequired")
         }
       ],
       confirmPassword: [
         {
           required: true,
           trigger: "change",
-          message: "请确认密码"
+          message: t("octo.auth.register.confirmPasswordRequired")
         },
         {
           validator: async (_rule: unknown, value: string) => {
             if (value && value !== formState.password) {
-              throw new Error("两次输入的密码不一致");
+              throw new Error(t("octo.auth.confirmPasswordMismatch"));
             }
           },
           trigger: "change"
@@ -94,10 +96,10 @@ export default defineComponent({
       loading.value = true;
       try {
         await UserApi.register({ username: formState.username, password: formState.password });
-        message.success("注册成功，请登录");
+        message.success(t("octo.auth.registerSuccess"));
         await router.replace({ name: "login" });
       } catch (error: any) {
-        message.error(error?.message || "注册失败，请稍后重试");
+        message.error(error?.message || t("octo.auth.registerFailed"));
       } finally {
         loading.value = false;
       }
@@ -119,7 +121,8 @@ export default defineComponent({
       layout,
       handleFinishFailed,
       handleFinish,
-      resetForm
+      resetForm,
+      t
     };
   }
 });

@@ -31,8 +31,14 @@ func Migrate(db *gorm.DB, models ...any) error {
 	if db == nil {
 		return error_.NewTextError("数据库连接不能为空")
 	}
-	if err := db.AutoMigrate(models...); err != nil {
-		return error_.NewWrapError("迁移数据库模型", err)
+	for _, model := range models {
+		statement := &gorm.Statement{DB: db}
+		if err := statement.Parse(model); err != nil {
+			return error_.NewWrapError("解析数据库模型表名", err)
+		}
+		if err := db.AutoMigrate(model); err != nil {
+			return error_.NewWrapError("迁移数据库表 "+statement.Table, err)
+		}
 	}
 	return nil
 }

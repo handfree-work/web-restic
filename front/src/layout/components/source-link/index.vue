@@ -1,6 +1,6 @@
 <template>
   <div v-if="showSourceLink" class="fs-source-link-group">
-    <div class="fs-source-link" @click="goSource('https://github.com/handfree-work/octo-backup')">OctoBackup 源码</div>
+    <div class="fs-source-link" @click="goSource('https://github.com/handfree-work/octo-backup')">OctoBack 源码</div>
   </div>
 </template>
 

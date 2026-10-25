@@ -52,3 +52,16 @@ swag init --generalInfo app.go --output docs --parseInternal
 
 在 `backend` 目录运行 `go run . --admin` 可进入终端管理界面。选择“重置用户密码”后输入用户名和新密码，选择“退出”返回命令行；管理模式不会启动 Web 服务。
 
+## 发布与构建
+
+在仓库根目录使用 PowerShell 运行脚本：
+
+```powershell
+./scripts/build.ps1
+./scripts/release.ps1
+```
+
+`build.ps1` 会构建前端并把 `front/dist` 放入 `backend/static/public`，随后将静态文件嵌入后端程序，生成 Windows amd64、Linux amd64、Linux arm64 和 Linux armv7 发布包。压缩包和按平台展开的目录位于 `build/`；每个平台目录包含后端程序、`etc/` 配置和存在时的 `tools/`。
+
+`release.ps1` 要求 Git 工作区干净，先运行前后端单元测试，再根据当前版本之后的 `feat`、`perf`、`fix` 提交计算版本并生成根目录 `CHANGELOG.md`。确认候选版本后，脚本同步后端与前端版本号，提交发布记录并推送到 `origin`。
+

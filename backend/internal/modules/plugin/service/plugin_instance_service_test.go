@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"path/filepath"
 	"strings"
-	"sync"
 	"testing"
 
 	"octoback/octoback/internal/base/db_"
@@ -26,7 +25,7 @@ func TestResticRepositoryConfigPreservesSSHAccessId(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = sqlDB.Close() })
-	if err := db_.Migrate(database, &models.PluginInstance{}, &models.SysSetting{}); err != nil {
+	if err := db_.Migrate(database, &models.PluginInstance{}); err != nil {
 		t.Fatal(err)
 	}
 
@@ -45,7 +44,7 @@ func TestResticRepositoryConfigPreservesSSHAccessId(t *testing.T) {
 	if err := registry.Register(repositoryDefinition); err != nil {
 		t.Fatal(err)
 	}
-	service := NewPluginInstanceService(context.Background(), &svc.ServiceContext{Db: database, Plugins: registry})
+	service := NewPluginInstanceService(context.Background(), &svc.ServiceContext{Db: database, Plugins: registry, PluginMasterKey: "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY"})
 	access, err := service.Create(&PluginInstanceInput{
 		Name:       "仓库 SSH",
 		PluginType: "access",
@@ -504,7 +503,7 @@ func TestPresentPluginConfigRedactsSecretsAndReturnsPlainFields(t *testing.T) {
 	}
 }
 
-func TestPluginCreateUpdateAndConcurrentMasterKeyInitialization(t *testing.T) {
+func TestPluginCreateUpdateUsesConfiguredMasterKey(t *testing.T) {
 	database, err := db_.OpenSQLite(filepath.Join(t.TempDir(), "plugins.sqlite"))
 	if err != nil {
 		t.Fatal(err)
@@ -514,7 +513,7 @@ func TestPluginCreateUpdateAndConcurrentMasterKeyInitialization(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = sqlDB.Close() })
-	if err := db_.Migrate(database, &models.PluginInstance{}, &models.SysSetting{}); err != nil {
+	if err := db_.Migrate(database, &models.PluginInstance{}); err != nil {
 		t.Fatal(err)
 	}
 	if !database.Migrator().HasTable("plugin_instance") {
@@ -542,28 +541,9 @@ func TestPluginCreateUpdateAndConcurrentMasterKeyInitialization(t *testing.T) {
 	if err := registry.Register(repositoryDefinition); err != nil {
 		t.Fatal(err)
 	}
-	service := NewPluginInstanceService(context.Background(), &svc.ServiceContext{Db: database, Plugins: registry})
-
-	const workers = 8
-	start := make(chan struct{})
-	var wait sync.WaitGroup
-	errCh := make(chan error, workers)
-	for range workers {
-		wait.Add(1)
-		go func() {
-			defer wait.Done()
-			<-start
-			_, err := service.secretCodec()
-			errCh <- err
-		}()
-	}
-	close(start)
-	wait.Wait()
-	close(errCh)
-	for err := range errCh {
-		if err != nil {
-			t.Fatalf("concurrent secretCodec() error = %v", err)
-		}
+	service := NewPluginInstanceService(context.Background(), &svc.ServiceContext{Db: database, Plugins: registry, PluginMasterKey: "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY"})
+	if _, err := service.secretCodec(); err != nil {
+		t.Fatalf("secretCodec() error = %v", err)
 	}
 
 	created, err := service.Create(&PluginInstanceInput{

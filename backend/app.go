@@ -1,7 +1,6 @@
 package main
 
 import (
-	"context"
 	"flag"
 	"fmt"
 	"os"
@@ -16,7 +15,6 @@ import (
 	"octoback/octoback/internal/models"
 	"octoback/octoback/internal/modules/auto"
 	"octoback/octoback/internal/modules/plugin"
-	"octoback/octoback/internal/modules/setting"
 	"octoback/octoback/internal/plugins"
 	"octoback/octoback/internal/svc"
 
@@ -26,9 +24,9 @@ import (
 	"go.uber.org/zap"
 )
 
-// @title OctoBackup API
+// @title OctoBack API
 // @version 1.0
-// @description OctoBackup 的认证与用户管理 API。
+// @description OctoBack 的认证与用户管理 API。
 // @BasePath /
 // @schemes http
 // @securityDefinitions.apikey bearerAuth
@@ -86,12 +84,12 @@ func main() {
 		log_.Logger.Error("初始化数据库失败", zap.Error(err))
 		return
 	}
-	privateSetting, err := setting.NewService(context.Background(), &svc.ServiceContext{Db: database}).InitializePrivate()
+	keys, err := config.LoadKeys(*configDir)
 	if err != nil {
-		log_.Logger.Error("初始化系统配置失败", zap.Error(err))
+		log_.Logger.Error("初始化系统密钥失败", zap.Error(err))
 		return
 	}
-	authConfig, err := web_.NewConfig(privateSetting.Auth.JWTSecret, cfg.Auth.TokenTTL)
+	authConfig, err := web_.NewConfig(keys.JWTSecret, cfg.Auth.TokenTTL)
 	if err != nil {
 		log_.Logger.Error("初始化认证配置失败", zap.Error(err))
 		return
@@ -116,7 +114,7 @@ func main() {
 		log_.Logger.Error("注册插件失败", zap.Error(err))
 		return
 	}
-	serviceContext := &svc.ServiceContext{Db: database, Auth: authConfig, Plugins: pluginRegistry, Restic: cfg.Restic}
+	serviceContext := &svc.ServiceContext{Db: database, Auth: authConfig, Plugins: pluginRegistry, Restic: cfg.Restic, PluginMasterKey: keys.PluginMasterKey}
 	stopAuto, autoErr := auto.Start(serviceContext)
 	if autoErr != nil {
 		log_.Logger.Error("注册备份计划定时任务失败", zap.Error(autoErr))
@@ -124,9 +122,9 @@ func main() {
 	}
 	defer stopAuto()
 	handler.Register(app, serviceContext)
-	app.Get("/*", static.New("./static/public"))
+	app.Get("/*", static.New("static/public", static.Config{FS: publicFiles}))
 
-	log_.Logger.Info("OctoBackup 启动", zap.String("mode", cfg.Mode), zap.String("address", listenAddr))
+	log_.Logger.Info("OctoBack 启动", zap.String("mode", cfg.Mode), zap.String("address", listenAddr))
 	if err := app.Listen(listenAddr, fiber.ListenConfig{EnablePrefork: *prod}); err != nil {
 		log_.Logger.Error("服务停止", zap.Error(err))
 	}

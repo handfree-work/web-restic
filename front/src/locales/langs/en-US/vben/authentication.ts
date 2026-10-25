@@ -51,6 +51,6 @@ export default {
   layout: {
     center: "Align Center",
     alignLeft: "Align Left",
-    alignRight: "Align Right",
-  },
+    alignRight: "Align Right"
+  }
 };

@@ -4,7 +4,7 @@ package models
 type SysSetting struct {
 	Id      int64  `json:"id" gorm:"column:id;primaryKey;autoIncrement"`
 	Key     string `json:"key" gorm:"column:key;size:100;not null;uniqueIndex"`
-	Scope   string `json:"scope" gorm:"column:scope;size:20;not null"`
+	Scope   string `json:"scope" gorm:"column:scope;size:20;not null;default:private"`
 	Setting string `json:"setting" gorm:"column:setting;type:text;not null"`
 }
 

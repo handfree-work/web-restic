@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
-  <title id="title">OctoBackup</title>
+  <title id="title">OctoBack</title>
   <desc id="desc">An octopus-shaped backup control mark with a protected data vault at its center.</desc>
   <defs>
     <linearGradient id="bg" x1="72" y1="32" x2="440" y2="480" gradientUnits="userSpaceOnUse"><stop stop-color="#142B4A"/><stop offset="1" stop-color="#08182E"/></linearGradient>

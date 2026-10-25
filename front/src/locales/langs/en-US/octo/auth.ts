@@ -1,7 +1,7 @@
 export default {
   loginType: {
     password: "Password Login",
-    sms: "Mobile Login",
+    sms: "Mobile Login"
   },
   usernamePlaceholder: "Please enter username/email/phone number",
   passwordPlaceholder: "Please enter your password",
@@ -11,6 +11,21 @@ export default {
   forgotPassword: "Forgot password?",
   forgotAdminPassword: "Forgot admin password?",
   registerLink: "Register",
+  loginTab: "Username and password login",
+  smsLoginTab: "SMS code login",
+  unsupported: "Not supported yet",
+  usernamePlaceholderShort: "Please enter your username",
+  imageCodePlaceholder: "Please enter the image captcha",
+  smsCodePlaceholder: "SMS verification code",
+  smsCodeRequired: "Please enter the SMS verification code",
+  sendCode: "Send",
+  loginUsernameRequired: "Please enter your username",
+  loginPasswordRequired: "Please enter your login password",
+  loginMobileRequired: "Please enter your mobile number",
+  loginFailed: "Login failed. Please check your username and password",
+  registerSuccess: "Registration successful. Please log in",
+  registerFailed: "Registration failed. Please try again later",
+  confirmPasswordMismatch: "The two passwords do not match",
 
   smsTab: "Login via SMS code",
   passwordTab: "Password login",
@@ -80,6 +95,6 @@ export default {
     passwordMismatch: "The two passwords do not match",
     smsCodeRequired: "Please enter the SMS verification code",
     emailCodeRequired: "Please enter the email verification code",
-    captchaRequired: "Please complete the captcha",
-  },
+    captchaRequired: "Please complete the captcha"
+  }
 };

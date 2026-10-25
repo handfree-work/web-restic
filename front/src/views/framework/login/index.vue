@@ -3,28 +3,28 @@
     <a-form ref="formRef" class="user-layout-login" name="custom-validation" :model="formState" :rules="rules" v-bind="layout" @finish="handleFinish" @finish-failed="handleFinishFailed">
       <!--      <div class="login-title">登录</div>-->
       <a-tabs :active-key="formState.loginType" :tab-bar-style="{ textAlign: 'center', borderBottom: 'unset' }">
-        <a-tab-pane key="password" tab="用户名密码登录">
-          <a-alert v-if="isLoginError" type="error" show-icon style="margin-bottom: 24px" message="用户名或密码错误" />
+        <a-tab-pane key="password" :tab="t('octo.auth.loginTab')">
+          <a-alert v-if="isLoginError" type="error" show-icon style="margin-bottom: 24px" :message="t('octo.auth.loginFailed')" />
 
           <!--      <div class="login-title">登录</div>-->
           <a-form-item required has-feedback name="username">
-            <a-input v-model:value="formState.username" placeholder="请输入用户名" size="large" autocomplete="off">
+            <a-input v-model:value="formState.username" :placeholder="t('octo.auth.usernamePlaceholderShort')" size="large" autocomplete="off">
               <template #prefix>
                 <span class="iconify" data-icon="ion:phone-portrait-outline" data-inline="false"></span>
               </template>
             </a-input>
           </a-form-item>
           <a-form-item has-feedback name="password">
-            <a-input-password v-model:value="formState.password" placeholder="请输入密码" size="large" autocomplete="off">
+            <a-input-password v-model:value="formState.password" :placeholder="t('octo.auth.passwordPlaceholder')" size="large" autocomplete="off">
               <template #prefix>
                 <span class="iconify" data-icon="ion:lock-closed-outline" data-inline="false"></span>
               </template>
             </a-input-password>
           </a-form-item>
         </a-tab-pane>
-        <a-tab-pane key="smsCode" tab="短信验证码登录" :disabled="true" title="暂不支持">
+        <a-tab-pane key="smsCode" :tab="t('octo.auth.smsLoginTab')" :disabled="true" :title="t('octo.auth.unsupported')">
           <a-form-item required has-feedback name="mobile">
-            <a-input v-model:value="formState.mobile" placeholder="请输入手机号" size="large" autocomplete="off">
+            <a-input v-model:value="formState.mobile" :placeholder="t('octo.auth.mobilePlaceholder')" size="large" autocomplete="off">
               <template #prefix>
                 <span class="iconify" data-icon="ion:phone-portrait-outline" data-inline="false"></span>
               </template>
@@ -33,7 +33,7 @@
           <a-form-item has-feedback name="imgCode">
             <a-row :gutter="16">
               <a-col class="gutter-row" :span="16">
-                <a-input v-model:value="formState.imgCode" placeholder="请输入图片验证码" size="large" autocomplete="off">
+                <a-input v-model:value="formState.imgCode" :placeholder="t('octo.auth.imageCodePlaceholder')" size="large" autocomplete="off">
                   <template #prefix>
                     <span class="iconify" data-icon="ion:image-outline" data-inline="false"></span>
                   </template>
@@ -48,21 +48,21 @@
           <a-form-item name="smsCode">
             <a-row :gutter="16">
               <a-col class="gutter-row" :span="16">
-                <a-input v-model:value="formState.smsCode" size="large" placeholder="短信验证码">
+                <a-input v-model:value="formState.smsCode" size="large" :placeholder="t('octo.auth.smsCodePlaceholder')">
                   <template #prefix>
                     <span class="iconify" data-icon="ion:mail-outline" data-inline="false"></span>
                   </template>
                 </a-input>
               </a-col>
               <a-col class="gutter-row" :span="8">
-                <a-button class="getCaptcha" tabindex="-1" :disabled="smsSendBtnDisabled" @click="sendSmsCode" v-text="smsTime <= 0 ? '发送' : smsTime + ' s'"></a-button>
+                <a-button class="getCaptcha" tabindex="-1" :disabled="smsSendBtnDisabled" @click="sendSmsCode" v-text="smsTime <= 0 ? t('octo.auth.sendCode') : smsTime + ' s'"></a-button>
               </a-col>
             </a-row>
           </a-form-item>
         </a-tab-pane>
       </a-tabs>
       <a-form-item>
-        <a-button type="primary" size="large" html-type="submit" :loading="loading" class="login-button">登录</a-button>
+        <a-button type="primary" size="large" html-type="submit" :loading="loading" class="login-button">{{ t("octo.auth.loginButton") }}</a-button>
       </a-form-item>
 
       <a-form-item class="user-login-other">
@@ -76,10 +76,12 @@ import { defineComponent, reactive, ref, computed } from "vue";
 import { useUserStore } from "/src/store/modules/user";
 import { utils } from "@fast-crud/fast-crud";
 import { message } from "ant-design-vue";
+import { useI18n } from "/@/locales";
 export default defineComponent({
   name: "LoginPage",
   setup() {
     const loading = ref(false);
+    const { t } = useI18n();
     const userStore = useUserStore();
     const formRef = ref();
     const formState = reactive({
@@ -96,28 +98,28 @@ export default defineComponent({
         {
           required: true,
           trigger: "change",
-          message: "请输入登录手机号"
+          message: t("octo.auth.loginMobileRequired")
         }
       ],
       username: [
         {
           required: true,
           trigger: "change",
-          message: "请输入用户名"
+          message: t("octo.auth.loginUsernameRequired")
         }
       ],
       password: [
         {
           required: true,
           trigger: "change",
-          message: "请输入登录密码"
+          message: t("octo.auth.loginPasswordRequired")
         }
       ],
       smsCode: [
         {
           required: true,
           trigger: "change",
-          message: "请输入短信验证码"
+          message: t("octo.auth.smsCodeRequired")
         }
       ]
     };
@@ -137,7 +139,7 @@ export default defineComponent({
         await userStore.login({ username: formState.username, password: formState.password });
       } catch (error: any) {
         isLoginError.value = true;
-        message.error(error?.message || "登录失败，请检查用户名和密码");
+        message.error(error?.message || t("octo.auth.loginFailed"));
       } finally {
         loading.value = false;
       }
@@ -184,7 +186,8 @@ export default defineComponent({
       resetImageCode,
       smsTime,
       smsSendBtnDisabled,
-      sendSmsCode
+      sendSmsCode,
+      t
     };
   }
 });

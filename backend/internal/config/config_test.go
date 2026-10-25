@@ -3,6 +3,7 @@ package config_test
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"octoback/octoback/internal/config"
@@ -11,7 +12,7 @@ import (
 func TestLoadDevConfigAndModeOverride(t *testing.T) {
 	configDir := t.TempDir()
 	writeConfig(t, configDir, "dev.yaml", `
-name: OctoBackup
+name: OctoBack
 mode: dev
 server:
   port: ":3000"
@@ -49,6 +50,42 @@ func TestLoadUsesDevConfigWhenModeIsDev(t *testing.T) {
 	}
 	if cfg.Server.Port != ":3000" {
 		t.Fatalf("Server.Port = %q, want :3000", cfg.Server.Port)
+	}
+}
+
+func TestLoadKeysCreatesAndReusesYAMLKeys(t *testing.T) {
+	directory := t.TempDir()
+	first, err := config.LoadKeys(directory)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if first.JWTSecret == "" || first.PluginMasterKey == "" {
+		t.Fatalf("generated keys = %#v", first)
+	}
+	content, err := os.ReadFile(filepath.Join(directory, "sys.keys"))
+	if err != nil || !strings.Contains(string(content), "jwtSecret:") || !strings.Contains(string(content), "pluginMasterKey:") {
+		t.Fatalf("sys.keys = %q, error = %v", content, err)
+	}
+	second, err := config.LoadKeys(directory)
+	if err != nil || *second != *first {
+		t.Fatalf("reloaded keys = %#v, error = %v; want %#v", second, err, first)
+	}
+}
+
+func TestLoadKeysFillsMissingValuesAndRejectsInvalidYAML(t *testing.T) {
+	directory := t.TempDir()
+	if err := os.WriteFile(filepath.Join(directory, "sys.keys"), []byte("jwtSecret: retained\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	keys, err := config.LoadKeys(directory)
+	if err != nil || keys.JWTSecret != "retained" || keys.PluginMasterKey == "" {
+		t.Fatalf("keys = %#v, error = %v", keys, err)
+	}
+	if err := os.WriteFile(filepath.Join(directory, "sys.keys"), []byte("[invalid"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := config.LoadKeys(directory); err == nil {
+		t.Fatal("expected invalid YAML to fail")
 	}
 }
 

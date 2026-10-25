@@ -42,7 +42,7 @@ func TestSysSettingSchemaAndPersistence(t *testing.T) {
 		t.Fatalf("sys_setting columns = %#v, want %#v", columns, wantColumns)
 	}
 
-	setting := &models.SysSetting{Key: "instance", Setting: `{"name":"OctoBackup"}`, Scope: "public"}
+	setting := &models.SysSetting{Key: "instance", Setting: `{"name":"OctoBack"}`, Scope: "public"}
 	if err := database.Create(setting).Error; err != nil {
 		t.Fatalf("Create() error = %v", err)
 	}

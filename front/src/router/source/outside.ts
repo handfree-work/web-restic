@@ -7,7 +7,7 @@ export const outsideResource = [
     name: "landing",
     path: "/",
     component: "/framework/landing/index.vue",
-    meta: { title: "OctoBackup - 远程备份管理" }
+    meta: { title: "OctoBack - 远程备份管理" }
   },
   {
     title: "outside",

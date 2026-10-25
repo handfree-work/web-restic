@@ -2,7 +2,6 @@ package logic
 
 import (
 	"context"
-	"crypto/rand"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
@@ -14,7 +13,6 @@ import (
 	"go.uber.org/zap"
 	"gopkg.in/yaml.v3"
 	"gorm.io/gorm"
-	"gorm.io/gorm/clause"
 	"octoback/octoback/internal/base/db_"
 	"octoback/octoback/internal/base/error_"
 	"octoback/octoback/internal/base/log_"
@@ -29,8 +27,6 @@ import (
 	sftprepository "octoback/octoback/internal/plugins/repository/sftp"
 	"octoback/octoback/internal/svc"
 )
-
-const pluginMasterKeySetting = "plugin.master-key.v1"
 
 type PluginInstanceService struct {
 	ctx    context.Context
@@ -816,28 +812,7 @@ func secretFields(fields []plugin.FieldSpec) secret.FieldMetadata {
 }
 
 func (s *PluginInstanceService) secretCodec() (*secret.Codec, error) {
-	db := s.svcCtx.Db
-	var setting models.SysSetting
-	err := db.Where("key = ?", pluginMasterKeySetting).First(&setting).Error
-	if err == nil {
-		return codecFromSetting(setting.Setting)
-	}
-	if err != gorm.ErrRecordNotFound {
-		return nil, err
-	}
-
-	key := make([]byte, 32)
-	if _, err := rand.Read(key); err != nil {
-		return nil, err
-	}
-	encoded := base64.RawStdEncoding.EncodeToString(key)
-	if err := db.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "key"}}, DoNothing: true}).Create(&models.SysSetting{Key: pluginMasterKeySetting, Setting: encoded, Scope: "public"}).Error; err != nil {
-		return nil, err
-	}
-	if err := db.Where("key = ?", pluginMasterKeySetting).First(&setting).Error; err != nil {
-		return nil, err
-	}
-	return codecFromSetting(setting.Setting)
+	return codecFromSetting(s.svcCtx.PluginMasterKey)
 }
 
 func codecFromSetting(value string) (*secret.Codec, error) {

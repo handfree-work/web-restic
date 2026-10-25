@@ -1,6 +1,8 @@
 package config
 
 import (
+	"crypto/rand"
+	"encoding/base64"
 	"fmt"
 	"octoback/octoback/internal/base/error_"
 	"os"
@@ -18,6 +20,11 @@ type Config struct {
 	Auth     AuthConfig     `yaml:"auth"`
 	Log      LogConfig      `yaml:"log"`
 	Restic   ResticConfig   `yaml:"restic"`
+}
+
+type Keys struct {
+	JWTSecret       string `yaml:"jwtSecret"`
+	PluginMasterKey string `yaml:"pluginMasterKey"`
 }
 
 type ServerConfig struct {
@@ -61,6 +68,52 @@ func Load(configDir, mode string) (*Config, error) {
 		cfg.Mode = mode
 	}
 	return &cfg, nil
+}
+
+func LoadKeys(configDir string) (*Keys, error) {
+	path := filepath.Join(configDir, "sys.keys")
+	var keys Keys
+	content, err := os.ReadFile(path)
+	if err == nil {
+		if err := yaml.Unmarshal(content, &keys); err != nil {
+			return nil, error_.NewWrapError(fmt.Sprintf("解析密钥文件 %s", path), err)
+		}
+	} else if !os.IsNotExist(err) {
+		return nil, error_.NewWrapError(fmt.Sprintf("读取密钥文件 %s", path), err)
+	}
+	if keys.JWTSecret == "" {
+		value, err := generateKey()
+		if err != nil {
+			return nil, error_.NewWrapError("生成 JWT 密钥失败", err)
+		}
+		keys.JWTSecret = value
+	}
+	if keys.PluginMasterKey == "" {
+		value, err := generateKey()
+		if err != nil {
+			return nil, error_.NewWrapError("生成插件主密钥失败", err)
+		}
+		keys.PluginMasterKey = value
+	}
+	content, err = yaml.Marshal(&keys)
+	if err != nil {
+		return nil, error_.NewWrapError("序列化密钥文件失败", err)
+	}
+	if err := os.MkdirAll(configDir, 0o700); err != nil {
+		return nil, error_.NewWrapError("创建密钥目录失败", err)
+	}
+	if err := os.WriteFile(path, content, 0o600); err != nil {
+		return nil, error_.NewWrapError(fmt.Sprintf("保存密钥文件 %s", path), err)
+	}
+	return &keys, nil
+}
+
+func generateKey() (string, error) {
+	value := make([]byte, 32)
+	if _, err := rand.Read(value); err != nil {
+		return "", err
+	}
+	return base64.RawStdEncoding.EncodeToString(value), nil
 }
 
 func loadFile(path string, cfg *Config) error {

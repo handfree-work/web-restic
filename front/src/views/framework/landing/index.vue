@@ -2,7 +2,7 @@
   <div class="landing-page">
     <nav class="landing-nav">
       <div class="nav-inner">
-        <div class="brand"><img :src="envRef.LOGO_PATH" alt="OctoBackup" /><span>OctoBackup</span></div>
+        <div class="brand"><img :src="envRef.LOGO_PATH" alt="OctoBack" /><span>OctoBack</span></div>
         <div class="nav-actions"><a href="#features">核心能力</a><router-link class="btn btn-outline" to="/login">登录</router-link><router-link class="btn btn-primary" to="/register">开始使用</router-link></div>
       </div>
     </nav>
@@ -11,7 +11,7 @@
         <div class="hero-content">
           <div class="eyebrow">OPEN SOURCE · SELF HOSTED</div>
           <h1>让备份真正成为<br /><strong>可以依赖的基础设施</strong></h1>
-          <p>OctoBackup 是一个基于 Restic 的远程备份管理系统。用一个清晰、轻量的控制台，管理仓库、主机、任务和恢复。</p>
+          <p>OctoBack 是一个基于 Restic 的远程备份管理系统。用一个清晰、轻量的控制台，管理仓库、主机、任务和恢复。</p>
           <div class="hero-actions">
             <router-link class="btn btn-large btn-primary" to="/login">进入控制台</router-link><a class="btn btn-large btn-quiet" href="#features">了解能力 <span>↓</span></a>
           </div>
@@ -46,7 +46,7 @@
       </section>
     </main>
     <footer>
-      <span>OctoBackup</span><span>远程备份管理 · {{ envRef.COPYRIGHT }}</span>
+      <span>OctoBack</span><span>远程备份管理 · {{ envRef.COPYRIGHT }}</span>
     </footer>
   </div>
 </template>

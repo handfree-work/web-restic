@@ -3,15 +3,6 @@ export default {
   no: "No",
   usera: "User",
   disabledSuccess: "Disabled successfully",
-  app: {
-    crud: {
-      i18n: {
-        name: "name",
-        city: "city",
-        status: "status"
-      }
-    }
-  },
   fs: {
     rowHandle: {
       title: "Operation"

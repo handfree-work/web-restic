@@ -4,8 +4,8 @@
     ],
     "swagger": "2.0",
     "info": {
-        "description": "OctoBackup 的认证与用户管理 API。",
-        "title": "OctoBackup API",
+        "description": "OctoBack 的认证与用户管理 API。",
+        "title": "OctoBack API",
         "contact": {},
         "version": "1.0"
     },

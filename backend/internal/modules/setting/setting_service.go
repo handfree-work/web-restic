@@ -2,10 +2,7 @@ package setting
 
 import (
 	"context"
-	"crypto/rand"
-	"encoding/base64"
 	"errors"
-	"strings"
 
 	"gopkg.in/yaml.v3"
 	"gorm.io/gorm"
@@ -16,18 +13,10 @@ import (
 )
 
 const (
-	PrivateKey = "sys.private"
-	PublicKey  = "sys.public"
-	Private    = "private"
-	Public     = "public"
+	PublicKey = "sys.public"
+	Public    = "public"
 )
 
-type PrivateSetting struct {
-	Auth PrivateAuthSetting `yaml:"auth" json:"auth"`
-}
-type PrivateAuthSetting struct {
-	JWTSecret string `yaml:"jwtSecret" json:"jwtSecret"`
-}
 type PublicSetting struct {
 	App PublicAppSetting `yaml:"app" json:"app"`
 }
@@ -76,38 +65,4 @@ func (s *Service) Save(key string, value any) error {
 		return error_.NewWrapError("序列化系统配置失败", err)
 	}
 	return s.svcCtx.Db.WithContext(s.ctx).Where("key = ?", key).Assign(models.SysSetting{Setting: string(content), Scope: Public}).FirstOrCreate(&models.SysSetting{Key: key}).Error
-}
-
-func (s *Service) Private() (*PrivateSetting, error) {
-	var row models.SysSetting
-	err := s.svcCtx.Db.WithContext(s.ctx).Where("key = ? AND scope = ?", PrivateKey, Private).First(&row).Error
-	if err != nil {
-		return nil, error_.NewWrapError("读取私有系统配置失败", err)
-	}
-	var value PrivateSetting
-	if err := yaml.Unmarshal([]byte(row.Setting), &value); err != nil {
-		return nil, error_.NewWrapError("解析私有系统配置失败", err)
-	}
-	return &value, nil
-}
-
-func (s *Service) InitializePrivate() (*PrivateSetting, error) {
-	value, err := s.Private()
-	if err == nil && strings.TrimSpace(value.Auth.JWTSecret) != "" {
-		return value, nil
-	}
-	secretBytes := make([]byte, 32)
-	if _, err := rand.Read(secretBytes); err != nil {
-		return nil, error_.NewWrapError("生成 JWT 密钥失败", err)
-	}
-	value = &PrivateSetting{Auth: PrivateAuthSetting{JWTSecret: base64.RawURLEncoding.EncodeToString(secretBytes)}}
-	content, err := yaml.Marshal(value)
-	if err != nil {
-		return nil, error_.NewWrapError("序列化私有系统配置失败", err)
-	}
-	row := &models.SysSetting{Key: PrivateKey, Scope: Private, Setting: string(content)}
-	if err := s.svcCtx.Db.WithContext(s.ctx).Where("key = ?", PrivateKey).Assign(row).FirstOrCreate(row).Error; err != nil {
-		return nil, error_.NewWrapError("保存私有系统配置失败", err)
-	}
-	return value, nil
 }

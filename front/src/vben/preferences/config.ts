@@ -18,7 +18,7 @@ const defaultPreferences: Preferences = {
     layout: "mixed-nav",
     locale: "zh-CN",
     loginExpiredMode: "page",
-    name: "OctoBackup",
+    name: "OctoBack",
     preferencesButtonPosition: "auto",
     watermark: false
   },
@@ -30,7 +30,7 @@ const defaultPreferences: Preferences = {
     styleType: "normal"
   },
   copyright: {
-    companyName: "OctoBackup",
+    companyName: "OctoBack",
     companySiteLink: "https://github.com/handfree-work/octo-backup",
     date: "2026",
     enable: true,
