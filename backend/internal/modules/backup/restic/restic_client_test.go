@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	sshaccess "handfree-work/octo-backup/internal/plugins/access/ssh"
+	sshaccess "octoback/octoback/internal/plugins/access/ssh"
 )
 
 type recordingExecutor struct {

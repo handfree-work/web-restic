@@ -8,12 +8,12 @@ import (
 	"sync"
 	"testing"
 
-	"handfree-work/octo-backup/internal/base/db_"
-	"handfree-work/octo-backup/internal/models"
-	"handfree-work/octo-backup/internal/modules/plugin"
-	sshaccess "handfree-work/octo-backup/internal/plugins/access/ssh"
-	sftprepository "handfree-work/octo-backup/internal/plugins/repository/sftp"
-	"handfree-work/octo-backup/internal/svc"
+	"octoback/octoback/internal/base/db_"
+	"octoback/octoback/internal/models"
+	"octoback/octoback/internal/modules/plugin"
+	sshaccess "octoback/octoback/internal/plugins/access/ssh"
+	sftprepository "octoback/octoback/internal/plugins/repository/sftp"
+	"octoback/octoback/internal/svc"
 )
 
 func TestResticRepositoryConfigPreservesSSHAccessId(t *testing.T) {

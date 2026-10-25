@@ -1,6 +1,6 @@
 package plugin
 
-import "handfree-work/octo-backup/internal/base/error_"
+import "octoback/octoback/internal/base/error_"
 
 // PluginContext 为插件提供共享服务和实例状态访问能力。
 type PluginContext struct {

@@ -1,11 +1,11 @@
 package backup
 
 import (
-	"handfree-work/octo-backup/internal/base/error_"
-	"handfree-work/octo-backup/internal/base/error_/code_"
-	"handfree-work/octo-backup/internal/base/web_"
-	logic "handfree-work/octo-backup/internal/modules/backup"
-	"handfree-work/octo-backup/internal/svc"
+	"octoback/octoback/internal/base/error_"
+	"octoback/octoback/internal/base/error_/code_"
+	"octoback/octoback/internal/base/web_"
+	logic "octoback/octoback/internal/modules/backup"
+	"octoback/octoback/internal/svc"
 	"strconv"
 
 	"github.com/gofiber/fiber/v3"

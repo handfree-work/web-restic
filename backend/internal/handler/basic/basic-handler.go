@@ -8,7 +8,7 @@ import (
 	"path"
 	"strings"
 
-	docs "handfree-work/octo-backup/docs"
+	docs "octoback/octoback/docs"
 
 	"github.com/gofiber/fiber/v3"
 	swaggerFiles "github.com/swaggo/files/v2"

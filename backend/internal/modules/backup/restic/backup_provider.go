@@ -1,8 +1,8 @@
 package restic
 
 import (
-	sshaccess "handfree-work/octo-backup/internal/plugins/access/ssh"
-	"handfree-work/octo-backup/internal/svc"
+	sshaccess "octoback/octoback/internal/plugins/access/ssh"
+	"octoback/octoback/internal/svc"
 )
 
 // ClientConfig 保存 ResticClient 的执行环境和仓库配置。

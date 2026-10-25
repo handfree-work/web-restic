@@ -1,9 +1,9 @@
 package notification
 
 import (
-	"handfree-work/octo-backup/internal/base/error_"
-	"handfree-work/octo-backup/internal/modules/plugin"
-	"handfree-work/octo-backup/internal/plugins/notification/email"
+	"octoback/octoback/internal/base/error_"
+	"octoback/octoback/internal/modules/plugin"
+	"octoback/octoback/internal/plugins/notification/email"
 )
 
 type provider interface {

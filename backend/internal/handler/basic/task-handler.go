@@ -1,10 +1,10 @@
 package basic
 
 import (
-	"handfree-work/octo-backup/internal/base/error_"
-	"handfree-work/octo-backup/internal/base/error_/code_"
-	"handfree-work/octo-backup/internal/base/task_"
-	"handfree-work/octo-backup/internal/base/web_"
+	"octoback/octoback/internal/base/error_"
+	"octoback/octoback/internal/base/error_/code_"
+	"octoback/octoback/internal/base/task_"
+	"octoback/octoback/internal/base/web_"
 
 	"github.com/gofiber/fiber/v3"
 )

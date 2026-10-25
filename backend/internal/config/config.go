@@ -2,7 +2,7 @@ package config
 
 import (
 	"fmt"
-	"handfree-work/octo-backup/internal/base/error_"
+	"octoback/octoback/internal/base/error_"
 	"os"
 	"path/filepath"
 	"strings"

@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"handfree-work/octo-backup/internal/config"
+	"octoback/octoback/internal/config"
 )
 
 func TestLoadDevConfigAndModeOverride(t *testing.T) {

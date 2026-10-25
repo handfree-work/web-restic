@@ -10,12 +10,12 @@ import (
 	"testing"
 	"time"
 
-	"handfree-work/octo-backup/internal/base/db_"
-	"handfree-work/octo-backup/internal/base/web_"
-	"handfree-work/octo-backup/internal/handler"
-	"handfree-work/octo-backup/internal/models"
-	"handfree-work/octo-backup/internal/modules/setting"
-	"handfree-work/octo-backup/internal/svc"
+	"octoback/octoback/internal/base/db_"
+	"octoback/octoback/internal/base/web_"
+	"octoback/octoback/internal/handler"
+	"octoback/octoback/internal/models"
+	"octoback/octoback/internal/modules/setting"
+	"octoback/octoback/internal/svc"
 
 	"github.com/gofiber/fiber/v3"
 )

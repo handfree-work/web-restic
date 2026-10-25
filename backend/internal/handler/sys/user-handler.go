@@ -3,12 +3,12 @@ package sys
 import (
 	"strconv"
 
-	"handfree-work/octo-backup/internal/base/error_"
-	"handfree-work/octo-backup/internal/base/error_/code_"
-	"handfree-work/octo-backup/internal/base/web_"
-	"handfree-work/octo-backup/internal/models"
-	logic "handfree-work/octo-backup/internal/modules/user"
-	"handfree-work/octo-backup/internal/svc"
+	"octoback/octoback/internal/base/error_"
+	"octoback/octoback/internal/base/error_/code_"
+	"octoback/octoback/internal/base/web_"
+	"octoback/octoback/internal/models"
+	logic "octoback/octoback/internal/modules/user"
+	"octoback/octoback/internal/svc"
 
 	"github.com/gofiber/fiber/v3"
 )

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"handfree-work/octo-backup/internal/modules/plugin/secret"
+	"octoback/octoback/internal/modules/plugin/secret"
 )
 
 func TestEncryptYAMLFieldsOnlyEncryptsMarkedFields(t *testing.T) {

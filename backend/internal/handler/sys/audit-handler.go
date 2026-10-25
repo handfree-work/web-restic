@@ -1,9 +1,9 @@
 package sys
 
 import (
-	"handfree-work/octo-backup/internal/base/web_"
-	logic "handfree-work/octo-backup/internal/modules/audit"
-	"handfree-work/octo-backup/internal/svc"
+	"octoback/octoback/internal/base/web_"
+	logic "octoback/octoback/internal/modules/audit"
+	"octoback/octoback/internal/svc"
 
 	"github.com/gofiber/fiber/v3"
 )

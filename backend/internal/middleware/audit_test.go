@@ -1,9 +1,9 @@
 package middleware
 
 import (
-	"handfree-work/octo-backup/internal/base/web_"
-	"handfree-work/octo-backup/internal/models"
-	"handfree-work/octo-backup/internal/svc"
+	"octoback/octoback/internal/base/web_"
+	"octoback/octoback/internal/models"
+	"octoback/octoback/internal/svc"
 	"net/http/httptest"
 	"testing"
 

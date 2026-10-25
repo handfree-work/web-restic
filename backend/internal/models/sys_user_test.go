@@ -4,8 +4,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"handfree-work/octo-backup/internal/base/db_"
-	"handfree-work/octo-backup/internal/models"
+	"octoback/octoback/internal/base/db_"
+	"octoback/octoback/internal/models"
 )
 
 func TestRenamedModelsUseCanonicalTables(t *testing.T) {

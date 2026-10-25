@@ -1,11 +1,11 @@
 package plugins
 
 import (
-	"handfree-work/octo-backup/internal/modules/plugin"
-	"handfree-work/octo-backup/internal/plugins/access"
-	"handfree-work/octo-backup/internal/plugins/notification"
-	"handfree-work/octo-backup/internal/plugins/repository"
-	"handfree-work/octo-backup/internal/plugins/source"
+	"octoback/octoback/internal/modules/plugin"
+	"octoback/octoback/internal/plugins/access"
+	"octoback/octoback/internal/plugins/notification"
+	"octoback/octoback/internal/plugins/repository"
+	"octoback/octoback/internal/plugins/source"
 )
 
 func RegisterAll(r *plugin.Registry) error {

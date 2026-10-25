@@ -5,8 +5,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"handfree-work/octo-backup/internal/base/web_"
-	"handfree-work/octo-backup/internal/svc"
+	"octoback/octoback/internal/base/web_"
+	"octoback/octoback/internal/svc"
 
 	"github.com/gofiber/fiber/v3"
 )

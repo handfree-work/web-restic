@@ -8,8 +8,8 @@ import (
 	"io"
 	"strings"
 
-	"handfree-work/octo-backup/internal/base/error_"
-	"handfree-work/octo-backup/internal/models"
+	"octoback/octoback/internal/base/error_"
+	"octoback/octoback/internal/models"
 
 	"gorm.io/gorm"
 )

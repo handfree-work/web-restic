@@ -1,6 +1,6 @@
 package models
 
-import "handfree-work/octo-backup/internal/base/db_"
+import "octoback/octoback/internal/base/db_"
 
 // BackupTask 保存一次备份任务及其执行状态。
 type BackupTask struct {

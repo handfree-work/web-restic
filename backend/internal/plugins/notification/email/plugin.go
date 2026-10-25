@@ -3,7 +3,7 @@ package email
 import (
 	"context"
 	_ "embed"
-	"handfree-work/octo-backup/internal/modules/plugin"
+	"octoback/octoback/internal/modules/plugin"
 )
 
 //go:embed metadata.yaml

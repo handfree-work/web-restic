@@ -1,6 +1,6 @@
 package models
 
-import "handfree-work/octo-backup/internal/base/db_"
+import "octoback/octoback/internal/base/db_"
 
 type PluginInstance struct {
 	db_.BaseModel

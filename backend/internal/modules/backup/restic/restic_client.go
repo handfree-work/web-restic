@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"handfree-work/octo-backup/internal/base/error_"
-	"handfree-work/octo-backup/internal/base/log_"
+	"octoback/octoback/internal/base/error_"
+	"octoback/octoback/internal/base/log_"
 
 	"go.uber.org/zap"
 	"gopkg.in/yaml.v3"

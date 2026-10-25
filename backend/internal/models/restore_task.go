@@ -1,6 +1,6 @@
 package models
 
-import "handfree-work/octo-backup/internal/base/db_"
+import "octoback/octoback/internal/base/db_"
 
 // RestoreTask 保存一次独立的恢复任务及其执行状态。
 type RestoreTask struct {

@@ -1,7 +1,7 @@
 package models
 
 import (
-	"handfree-work/octo-backup/internal/base/db_"
+	"octoback/octoback/internal/base/db_"
 
 	"golang.org/x/crypto/bcrypt"
 )

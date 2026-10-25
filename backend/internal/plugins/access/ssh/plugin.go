@@ -15,9 +15,9 @@ import (
 
 	"go.uber.org/zap"
 
-	"handfree-work/octo-backup/internal/base/error_"
-	"handfree-work/octo-backup/internal/base/log_"
-	"handfree-work/octo-backup/internal/modules/plugin"
+	"octoback/octoback/internal/base/error_"
+	"octoback/octoback/internal/base/log_"
+	"octoback/octoback/internal/modules/plugin"
 
 	"golang.org/x/crypto/ssh"
 )

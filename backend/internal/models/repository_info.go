@@ -1,6 +1,6 @@
 package models
 
-import "handfree-work/octo-backup/internal/base/db_"
+import "octoback/octoback/internal/base/db_"
 
 // RepositoryInfo 保存仓库的 Restic 快照和统计缓存。
 type RepositoryInfo struct {

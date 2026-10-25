@@ -1,7 +1,7 @@
 package backup
 
 import (
-	"handfree-work/octo-backup/internal/svc"
+	"octoback/octoback/internal/svc"
 
 	"github.com/gofiber/fiber/v3"
 )

@@ -1,12 +1,12 @@
 package handler
 
 import (
-	"handfree-work/octo-backup/internal/base/web_"
-	backupHandler "handfree-work/octo-backup/internal/handler/backup"
-	"handfree-work/octo-backup/internal/handler/basic"
-	sysHandler "handfree-work/octo-backup/internal/handler/sys"
-	"handfree-work/octo-backup/internal/middleware"
-	"handfree-work/octo-backup/internal/svc"
+	"octoback/octoback/internal/base/web_"
+	backupHandler "octoback/octoback/internal/handler/backup"
+	"octoback/octoback/internal/handler/basic"
+	sysHandler "octoback/octoback/internal/handler/sys"
+	"octoback/octoback/internal/middleware"
+	"octoback/octoback/internal/svc"
 
 	"github.com/gofiber/fiber/v3"
 	"github.com/gofiber/fiber/v3/middleware/recover"

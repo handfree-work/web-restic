@@ -7,7 +7,7 @@ import (
 	"reflect"
 	"testing"
 
-	"handfree-work/octo-backup/internal/modules/plugin"
+	"octoback/octoback/internal/modules/plugin"
 )
 
 type testPlugin struct{}

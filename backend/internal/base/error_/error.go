@@ -2,8 +2,8 @@ package error_
 
 import (
 	"fmt"
-	"handfree-work/octo-backup/internal/base/error_/code_"
-	"handfree-work/octo-backup/internal/base/log_"
+	"octoback/octoback/internal/base/error_/code_"
+	"octoback/octoback/internal/base/log_"
 )
 
 type CodedError struct {

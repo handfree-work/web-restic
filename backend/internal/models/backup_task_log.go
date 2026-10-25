@@ -1,6 +1,6 @@
 package models
 
-import "handfree-work/octo-backup/internal/base/db_"
+import "octoback/octoback/internal/base/db_"
 
 // BackupTaskLog 保存一条备份任务执行日志。
 type BackupTaskLog struct {

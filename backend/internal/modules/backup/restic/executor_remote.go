@@ -12,8 +12,8 @@ import (
 	"time"
 
 	"go.uber.org/zap"
-	"handfree-work/octo-backup/internal/base/error_"
-	"handfree-work/octo-backup/internal/base/log_"
+	"octoback/octoback/internal/base/error_"
+	"octoback/octoback/internal/base/log_"
 )
 
 // RemoteResticExecutor 通过已连接的 SSH 主机执行 Restic 命令。

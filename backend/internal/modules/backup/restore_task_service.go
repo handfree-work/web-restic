@@ -10,14 +10,14 @@ import (
 	"go.uber.org/zap"
 	"gorm.io/gorm"
 
-	"handfree-work/octo-backup/internal/base/error_"
-	"handfree-work/octo-backup/internal/base/log_"
-	"handfree-work/octo-backup/internal/models"
-	backup "handfree-work/octo-backup/internal/modules/backup/restic"
-	pluginservice "handfree-work/octo-backup/internal/modules/plugin/service"
-	sshaccess "handfree-work/octo-backup/internal/plugins/access/ssh"
-	sshsource "handfree-work/octo-backup/internal/plugins/source/ssh"
-	"handfree-work/octo-backup/internal/svc"
+	"octoback/octoback/internal/base/error_"
+	"octoback/octoback/internal/base/log_"
+	"octoback/octoback/internal/models"
+	backup "octoback/octoback/internal/modules/backup/restic"
+	pluginservice "octoback/octoback/internal/modules/plugin/service"
+	sshaccess "octoback/octoback/internal/plugins/access/ssh"
+	sshsource "octoback/octoback/internal/plugins/source/ssh"
+	"octoback/octoback/internal/svc"
 )
 
 // RestoreTaskInput 描述一次恢复任务的创建参数。

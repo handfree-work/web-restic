@@ -4,9 +4,9 @@ import (
 	"context"
 	_ "embed"
 
-	"handfree-work/octo-backup/internal/base/error_"
-	"handfree-work/octo-backup/internal/modules/plugin"
-	sshaccess "handfree-work/octo-backup/internal/plugins/access/ssh"
+	"octoback/octoback/internal/base/error_"
+	"octoback/octoback/internal/modules/plugin"
+	sshaccess "octoback/octoback/internal/plugins/access/ssh"
 )
 
 //go:embed metadata.yaml

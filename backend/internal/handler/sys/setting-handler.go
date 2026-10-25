@@ -2,9 +2,9 @@ package sys
 
 import (
 	"github.com/gofiber/fiber/v3"
-	"handfree-work/octo-backup/internal/base/web_"
-	logic "handfree-work/octo-backup/internal/modules/setting"
-	"handfree-work/octo-backup/internal/svc"
+	"octoback/octoback/internal/base/web_"
+	logic "octoback/octoback/internal/modules/setting"
+	"octoback/octoback/internal/svc"
 )
 
 type settingSaveInput struct {

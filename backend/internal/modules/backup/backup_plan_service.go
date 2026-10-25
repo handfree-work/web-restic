@@ -10,13 +10,13 @@ import (
 
 	"go.uber.org/zap"
 	"gorm.io/gorm"
-	"handfree-work/octo-backup/internal/base/db_"
-	"handfree-work/octo-backup/internal/base/error_"
-	"handfree-work/octo-backup/internal/base/log_"
-	"handfree-work/octo-backup/internal/models"
-	cronservice "handfree-work/octo-backup/internal/modules/cron"
-	"handfree-work/octo-backup/internal/modules/plugin"
-	"handfree-work/octo-backup/internal/svc"
+	"octoback/octoback/internal/base/db_"
+	"octoback/octoback/internal/base/error_"
+	"octoback/octoback/internal/base/log_"
+	"octoback/octoback/internal/models"
+	cronservice "octoback/octoback/internal/modules/cron"
+	"octoback/octoback/internal/modules/plugin"
+	"octoback/octoback/internal/svc"
 )
 
 type BackupPlanService struct {

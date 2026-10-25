@@ -1,10 +1,10 @@
 package source
 
 import (
-	"handfree-work/octo-backup/internal/base/error_"
+	"octoback/octoback/internal/base/error_"
 
-	"handfree-work/octo-backup/internal/modules/plugin"
-	"handfree-work/octo-backup/internal/plugins/source/ssh"
+	"octoback/octoback/internal/modules/plugin"
+	"octoback/octoback/internal/plugins/source/ssh"
 )
 
 type provider interface {

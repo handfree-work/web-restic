@@ -4,8 +4,8 @@ import (
 	"github.com/gofiber/fiber/v3"
 	"go.uber.org/zap"
 	"gorm.io/gorm"
-	"handfree-work/octo-backup/internal/base/log_"
-	"handfree-work/octo-backup/internal/models"
+	"octoback/octoback/internal/base/log_"
+	"octoback/octoback/internal/models"
 	"time"
 )
 

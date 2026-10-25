@@ -3,8 +3,8 @@ package http_
 import (
 	"bufio"
 	"bytes"
-	"handfree-work/octo-backup/internal/base/error_"
-	"handfree-work/octo-backup/internal/base/log_"
+	"octoback/octoback/internal/base/error_"
+	"octoback/octoback/internal/base/log_"
 	"io"
 	"net/http"
 	"net/url"

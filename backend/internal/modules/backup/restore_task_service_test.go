@@ -5,9 +5,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"handfree-work/octo-backup/internal/base/db_"
-	"handfree-work/octo-backup/internal/models"
-	"handfree-work/octo-backup/internal/svc"
+	"octoback/octoback/internal/base/db_"
+	"octoback/octoback/internal/models"
+	"octoback/octoback/internal/svc"
 )
 
 func newRestoreTaskTestService(t *testing.T) *RestoreTaskService {

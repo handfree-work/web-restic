@@ -1,9 +1,9 @@
 package svc
 
 import (
-	"handfree-work/octo-backup/internal/base/web_"
-	"handfree-work/octo-backup/internal/config"
-	"handfree-work/octo-backup/internal/modules/plugin"
+	"octoback/octoback/internal/base/web_"
+	"octoback/octoback/internal/config"
+	"octoback/octoback/internal/modules/plugin"
 
 	"gorm.io/gorm"
 )

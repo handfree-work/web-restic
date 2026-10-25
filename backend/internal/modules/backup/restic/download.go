@@ -11,8 +11,8 @@ import (
 	"sync"
 	"time"
 
-	"handfree-work/octo-backup/internal/base/error_"
-	"handfree-work/octo-backup/internal/base/log_"
+	"octoback/octoback/internal/base/error_"
+	"octoback/octoback/internal/base/log_"
 
 	"github.com/dsnet/compress/bzip2"
 	"go.uber.org/zap"
