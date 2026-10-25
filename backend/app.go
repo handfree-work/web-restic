@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"flag"
 	"fmt"
 	"os"
@@ -15,6 +16,7 @@ import (
 	"octoback/octoback/internal/models"
 	"octoback/octoback/internal/modules/auto"
 	"octoback/octoback/internal/modules/plugin"
+	"octoback/octoback/internal/modules/setting"
 	"octoback/octoback/internal/plugins"
 	"octoback/octoback/internal/svc"
 
@@ -84,7 +86,7 @@ func main() {
 		log_.Logger.Error("初始化数据库失败", zap.Error(err))
 		return
 	}
-	keys, err := config.LoadKeys(*configDir)
+	keys, err := setting.NewService(context.Background(), &svc.ServiceContext{Db: database}).InitializeKeys()
 	if err != nil {
 		log_.Logger.Error("初始化系统密钥失败", zap.Error(err))
 		return

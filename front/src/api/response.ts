@@ -2,7 +2,7 @@ import { errorCreate } from "./tools";
 
 export function handleExpiredLogin(response: any, logout: () => void): boolean {
   const message = response?.message || response?.msg || response?.error;
-  if (typeof message !== "string" || !message.includes("登录状态已过期")) {
+  if (typeof message !== "string" || (!message.includes("登录状态已过期") && !message.includes("未登录或登录已过期"))) {
     return false;
   }
 
@@ -10,7 +10,7 @@ export function handleExpiredLogin(response: any, logout: () => void): boolean {
   return true;
 }
 
-/** 解包项目后端和旧 mock 共同使用的响应 envelope。 */
+/** 解包后端统一业务响应 envelope。 */
 export function unpackResponseData(dataAxios: any, unpack = true, onLoginExpired?: () => void): any {
   if (!unpack) {
     return dataAxios;
@@ -24,13 +24,7 @@ export function unpackResponseData(dataAxios: any, unpack = true, onLoginExpired
       handleExpiredLogin(dataAxios, onLoginExpired);
     }
     errorCreate(`${dataAxios.message || dataAxios.msg || "请求失败"}`);
-    return dataAxios;
-  }
-
-  if (dataAxios && typeof dataAxios === "object" && "data" in dataAxios) {
-    return dataAxios.data;
   }
 
   errorCreate(`非标准返回：${dataAxios}`);
-  return dataAxios;
 }

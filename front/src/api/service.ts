@@ -72,6 +72,7 @@ function createService() {
           break;
       }
       errorLog(error);
+      debugger;
       if (status === 401 && !handleExpiredLogin(error.response?.data, () => useUserStore().logout())) {
         useUserStore().logout();
       }
