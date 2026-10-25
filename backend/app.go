@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"flag"
 	"fmt"
 	"os"
@@ -15,6 +16,7 @@ import (
 	"handfree-work/octo-backup/internal/models"
 	"handfree-work/octo-backup/internal/modules/auto"
 	"handfree-work/octo-backup/internal/modules/plugin"
+	"handfree-work/octo-backup/internal/modules/setting"
 	"handfree-work/octo-backup/internal/plugins"
 	"handfree-work/octo-backup/internal/svc"
 
@@ -69,16 +71,6 @@ func main() {
 	if databasePath == "" {
 		databasePath = "./data/db.sqlite"
 	}
-	jwtSecret := getenv("JWT_SECRET", cfg.Auth.JWTSecret)
-	if cfg.Mode == "prod" && os.Getenv("JWT_SECRET") == "" {
-		log_.Logger.Error("生产环境必须设置 JWT_SECRET")
-		return
-	}
-	authConfig, err := web_.NewConfig(jwtSecret, cfg.Auth.TokenTTL)
-	if err != nil {
-		log_.Logger.Error("初始化认证配置失败", zap.Error(err))
-		return
-	}
 	database, err := db_.OpenSQLite(databasePath)
 	if err != nil {
 		log_.Logger.Error("连接数据库失败", zap.Error(err))
@@ -92,6 +84,16 @@ func main() {
 	}
 	if err := db_.Migrate(database, &models.SysUser{}, &models.SysSetting{}, &models.PluginInstance{}, &models.BackupPlan{}, &models.BackupTask{}, &models.BackupTaskLog{}, &models.RestoreTask{}, &models.RestoreTaskLog{}, &models.AuditLog{}, &models.RepositoryInfo{}); err != nil {
 		log_.Logger.Error("初始化数据库失败", zap.Error(err))
+		return
+	}
+	privateSetting, err := setting.NewService(context.Background(), &svc.ServiceContext{Db: database}).InitializePrivate()
+	if err != nil {
+		log_.Logger.Error("初始化系统配置失败", zap.Error(err))
+		return
+	}
+	authConfig, err := web_.NewConfig(privateSetting.Auth.JWTSecret, cfg.Auth.TokenTTL)
+	if err != nil {
+		log_.Logger.Error("初始化认证配置失败", zap.Error(err))
 		return
 	}
 	if *adminMode {

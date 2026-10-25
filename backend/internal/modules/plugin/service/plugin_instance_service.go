@@ -831,7 +831,7 @@ func (s *PluginInstanceService) secretCodec() (*secret.Codec, error) {
 		return nil, err
 	}
 	encoded := base64.RawStdEncoding.EncodeToString(key)
-	if err := db.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "key"}}, DoNothing: true}).Create(&models.SysSetting{Key: pluginMasterKeySetting, Setting: encoded}).Error; err != nil {
+	if err := db.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "key"}}, DoNothing: true}).Create(&models.SysSetting{Key: pluginMasterKeySetting, Setting: encoded, Scope: "public"}).Error; err != nil {
 		return nil, err
 	}
 	if err := db.Where("key = ?", pluginMasterKeySetting).First(&setting).Error; err != nil {

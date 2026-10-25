@@ -1,9 +1,10 @@
 package models
 
-// SysSetting 保存不对外暴露的系统级键值配置。
+// SysSetting 保存系统级键值配置及其可见范围。
 type SysSetting struct {
 	Id      int64  `json:"id" gorm:"column:id;primaryKey;autoIncrement"`
 	Key     string `json:"key" gorm:"column:key;size:100;not null;uniqueIndex"`
+	Scope   string `json:"scope" gorm:"column:scope;size:20;not null"`
 	Setting string `json:"setting" gorm:"column:setting;type:text;not null"`
 }
 

@@ -1,6 +1,7 @@
 package basic_test
 
 import (
+	"context"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -13,6 +14,7 @@ import (
 	"handfree-work/octo-backup/internal/base/web_"
 	"handfree-work/octo-backup/internal/handler"
 	"handfree-work/octo-backup/internal/models"
+	"handfree-work/octo-backup/internal/modules/setting"
 	"handfree-work/octo-backup/internal/svc"
 
 	"github.com/gofiber/fiber/v3"
@@ -71,6 +73,32 @@ func TestSwaggerDocumentation(t *testing.T) {
 		if strings.Contains(document.Body, unsupportedMethod) {
 			t.Fatalf("OpenAPI 文档不应包含 %s 业务接口", unsupportedMethod)
 		}
+	}
+}
+
+func TestPublicSettingIncludesVersion(t *testing.T) {
+	db, err := db_.OpenSQLite(filepath.Join(t.TempDir(), "db.sqlite"))
+	if err != nil {
+		t.Fatalf("OpenSQLite() error = %v", err)
+	}
+	sqlDB, err := db.DB()
+	if err != nil {
+		t.Fatalf("DB() error = %v", err)
+	}
+	t.Cleanup(func() { _ = sqlDB.Close() })
+	if err := db_.Migrate(db, &models.SysSetting{}); err != nil {
+		t.Fatalf("Migrate() error = %v", err)
+	}
+	if err := db.Create(&models.SysSetting{Key: "sys.public", Scope: "public", Setting: "{}"}).Error; err != nil {
+		t.Fatalf("create setting: %v", err)
+	}
+	value, err := setting.NewService(context.Background(), &svc.ServiceContext{Db: db}).Get(setting.PublicKey)
+	if err != nil {
+		t.Fatalf("Get() error = %v", err)
+	}
+	public := value.(*setting.PublicSetting)
+	if public.App.Version == "" {
+		t.Fatal("public setting version must not be empty")
 	}
 }
 

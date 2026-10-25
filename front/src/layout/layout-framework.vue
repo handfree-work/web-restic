@@ -68,7 +68,7 @@
 </template>
 
 <script lang="ts">
-import { computed, onErrorCaptured, ref } from "vue";
+import { computed, onErrorCaptured, onMounted, ref } from "vue";
 import FsMenu from "./components/menu/index.jsx";
 import FsLocale from "./components/locale/index.vue";
 import FsSourceLink from "./components/source-link/index.vue";
@@ -80,6 +80,8 @@ import { MenuFoldOutlined, MenuUnfoldOutlined } from "@ant-design/icons-vue";
 import FsThemeSet from "/@/layout/components/theme/index.vue";
 import { env } from "../utils/util.env";
 import FsThemeModeSet from "./components/theme/mode-set.vue";
+import { useSettingStore } from "/@/store/modules/settings";
+import { getPublicSetting } from "/@/views/framework/setting/api";
 export default {
   name: "LayoutFramework",
   // eslint-disable-next-line vue/no-unused-components
@@ -110,6 +112,16 @@ export default {
       return false;
     });
     const version = ref(import.meta.env.VITE_APP_VERSION);
+    const settingStore = useSettingStore();
+    onMounted(async () => {
+      try {
+        const response = await getPublicSetting();
+        settingStore.setVersion(response.app.version);
+        version.value = response.app.version;
+      } catch (_error) {
+        // 接口不可用时保留前端构建版本。
+      }
+    });
 
     const envRef = ref(env);
     return {

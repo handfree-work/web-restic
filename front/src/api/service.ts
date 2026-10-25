@@ -4,7 +4,7 @@ import Adapter from "axios-mock-adapter";
 import { errorLog } from "./tools";
 import { env } from "/src/utils/util.env";
 import { useUserStore } from "../store/modules/user";
-import { unpackResponseData } from "./response";
+import { handleExpiredLogin, unpackResponseData } from "./response";
 
 export { unpackResponseData } from "./response";
 /**
@@ -29,7 +29,7 @@ function createService() {
         return response;
       }
       // 同时兼容旧 mock 的 { code: 0, data } 和 Go 后端的 { data }。
-      return unpackResponseData(response.data, (response.config as any).unpack !== false);
+      return unpackResponseData(response.data, (response.config as any).unpack !== false, () => useUserStore().logout());
     },
     (error) => {
       const status = get(error, "response.status");
@@ -72,9 +72,8 @@ function createService() {
           break;
       }
       errorLog(error);
-      if (status === 401) {
-        const userStore = useUserStore();
-        userStore.logout();
+      if (status === 401 && !handleExpiredLogin(error.response?.data, () => useUserStore().logout())) {
+        useUserStore().logout();
       }
       return Promise.reject(error);
     }

@@ -3,6 +3,7 @@ package models_test
 import (
 	"path/filepath"
 	"reflect"
+	"sort"
 	"testing"
 
 	"handfree-work/octo-backup/internal/base/db_"
@@ -34,12 +35,14 @@ func TestSysSettingSchemaAndPersistence(t *testing.T) {
 	for _, column := range columnTypes {
 		columns = append(columns, column.Name())
 	}
-	wantColumns := []string{"id", "key", "setting"}
+	sort.Strings(columns)
+	wantColumns := []string{"id", "key", "setting", "scope"}
+	sort.Strings(wantColumns)
 	if !reflect.DeepEqual(columns, wantColumns) {
 		t.Fatalf("sys_setting columns = %#v, want %#v", columns, wantColumns)
 	}
 
-	setting := &models.SysSetting{Key: "instance", Setting: `{"name":"OctoBackup"}`}
+	setting := &models.SysSetting{Key: "instance", Setting: `{"name":"OctoBackup"}`, Scope: "public"}
 	if err := database.Create(setting).Error; err != nil {
 		t.Fatalf("Create() error = %v", err)
 	}

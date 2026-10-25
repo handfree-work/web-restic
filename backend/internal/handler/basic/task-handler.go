@@ -9,14 +9,14 @@ import (
 	"github.com/gofiber/fiber/v3"
 )
 
-// RegisterTask 注册通用内存任务状态查询接口。
-func RegisterTask(app *fiber.App, auth web_.Config) {
+// TaskRegister 注册通用内存任务状态查询接口。
+func TaskRegister(app *fiber.App, auth web_.Config) {
 	web_.RegisterRoutes(app.Group("/api/task"), auth,
-		web_.Route{Path: "/status", Permission: web_.Read, Handler: web_.Handle(taskStatus)},
+		web_.Route{Path: "/status", Permission: web_.Read, Handler: web_.Handle(TaskStatus)},
 	)
 }
 
-func taskStatus(c fiber.Ctx) (any, error) {
+func TaskStatus(c fiber.Ctx) (any, error) {
 	taskId := c.Query("taskId")
 	if taskId == "" {
 		return nil, error_.NewTextError("任务 Id 不能为空")

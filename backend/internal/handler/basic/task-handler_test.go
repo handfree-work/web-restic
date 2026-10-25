@@ -17,7 +17,7 @@ func TestTaskStatusReturnsTaskByTaskId(t *testing.T) {
 		t.Fatal(err)
 	}
 	app := fiber.New()
-	app.Post("/api/task/status", web_.Handle(taskStatus))
+	app.Post("/api/task/status", web_.Handle(TaskStatus))
 	request := httptest.NewRequest("POST", "/api/task/status?taskId="+executorTask.TaskId, nil)
 	response, err := app.Test(request)
 	if err != nil {

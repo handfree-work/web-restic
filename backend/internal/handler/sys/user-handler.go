@@ -13,21 +13,21 @@ import (
 	"github.com/gofiber/fiber/v3"
 )
 
-// RegisterUsers 注册用户管理接口。
-func RegisterUsers(app *fiber.App, svcCtx *svc.ServiceContext) {
+// UserRegister 注册用户管理接口。
+func UserRegister(app *fiber.App, svcCtx *svc.ServiceContext) {
 	users := app.Group("/api/user")
 	web_.RegisterRoutes(users, svcCtx.Auth,
-		web_.Route{Path: "/create", Permission: web_.Admin, Handler: web_.HandleJSON(createUser(svcCtx))},
-		web_.Route{Path: "/list", Permission: web_.Read, Handler: web_.HandleJSON(listUsers(svcCtx))},
-		web_.Route{Path: "/page", Permission: web_.Read, Handler: web_.HandleJSON(listUsers(svcCtx))},
-		web_.Route{Path: "/info", Permission: web_.Read, Handler: web_.Handle(getUser(svcCtx))},
-		web_.Route{Path: "/update", Permission: web_.Write, Handler: web_.HandleJSON(updateUser(svcCtx))},
-		web_.Route{Path: "/delete", Permission: web_.Admin, Handler: web_.Handle(deleteUser(svcCtx))},
-		web_.Route{Path: "/batchDelete", Permission: web_.Admin, Handler: web_.HandleJSON(batchDeleteUser(svcCtx))},
+		web_.Route{Path: "/create", Permission: web_.Admin, Handler: web_.HandleJSON(UserCreate(svcCtx))},
+		web_.Route{Path: "/list", Permission: web_.Read, Handler: web_.HandleJSON(UserList(svcCtx))},
+		web_.Route{Path: "/page", Permission: web_.Read, Handler: web_.HandleJSON(UserList(svcCtx))},
+		web_.Route{Path: "/info", Permission: web_.Read, Handler: web_.Handle(UserGet(svcCtx))},
+		web_.Route{Path: "/update", Permission: web_.Write, Handler: web_.HandleJSON(UserUpdate(svcCtx))},
+		web_.Route{Path: "/delete", Permission: web_.Admin, Handler: web_.Handle(UserDelete(svcCtx))},
+		web_.Route{Path: "/batchDelete", Permission: web_.Admin, Handler: web_.HandleJSON(UserBatchDelete(svcCtx))},
 	)
 }
 
-// createUser godoc
+// UserCreate godoc
 // @Summary 创建用户
 // @Description 需要 admin 权限，可设置 admin、write 或 read 角色。
 // @Tags 用户
@@ -41,14 +41,14 @@ func RegisterUsers(app *fiber.App, svcCtx *svc.ServiceContext) {
 // @Failure 403 {object} ErrorResponse
 // @Failure 409 {object} ErrorResponse
 // @Router /api/user/create [post]
-func createUser(svcCtx *svc.ServiceContext) func(fiber.Ctx, *logic.CreateUserInput) (*models.SysUser, error) {
+func UserCreate(svcCtx *svc.ServiceContext) func(fiber.Ctx, *logic.CreateUserInput) (*models.SysUser, error) {
 	return func(c fiber.Ctx, input *logic.CreateUserInput) (*models.SysUser, error) {
 		defer web_.AuditLog(c, "创建用户")
 		return logic.NewUserService(c.Context(), svcCtx).Create(input)
 	}
 }
 
-// listUsers godoc
+// UserList godoc
 // @Summary 获取用户列表
 // @Description 需要 read、write 或 admin 权限。
 // @Tags 用户
@@ -59,13 +59,13 @@ func createUser(svcCtx *svc.ServiceContext) func(fiber.Ctx, *logic.CreateUserInp
 // @Failure 403 {object} ErrorResponse
 // @Router /api/user/list [post]
 // @Router /api/user/page [post]
-func listUsers(svcCtx *svc.ServiceContext) func(fiber.Ctx, *logic.UserPageQuery) (*logic.UserPageResult, error) {
+func UserList(svcCtx *svc.ServiceContext) func(fiber.Ctx, *logic.UserPageQuery) (*logic.UserPageResult, error) {
 	return func(c fiber.Ctx, query *logic.UserPageQuery) (*logic.UserPageResult, error) {
 		return logic.NewUserService(c.Context(), svcCtx).FindPage(query)
 	}
 }
 
-// getUser godoc
+// UserGet godoc
 // @Summary 获取用户详情
 // @Description 需要 read、write 或 admin 权限。
 // @Tags 用户
@@ -78,9 +78,9 @@ func listUsers(svcCtx *svc.ServiceContext) func(fiber.Ctx, *logic.UserPageQuery)
 // @Failure 403 {object} ErrorResponse
 // @Failure 404 {object} ErrorResponse
 // @Router /api/user/info [post]
-func getUser(svcCtx *svc.ServiceContext) func(fiber.Ctx) (*models.SysUser, error) {
+func UserGet(svcCtx *svc.ServiceContext) func(fiber.Ctx) (*models.SysUser, error) {
 	return func(c fiber.Ctx) (*models.SysUser, error) {
-		id, err := parseUserId(c)
+		id, err := UserParseId(c)
 		if err != nil {
 			return nil, error_.NewCodeTextError(code_.ParamError, "用户 Id 无效")
 		}
@@ -88,7 +88,7 @@ func getUser(svcCtx *svc.ServiceContext) func(fiber.Ctx) (*models.SysUser, error
 	}
 }
 
-// updateUser godoc
+// UserUpdate godoc
 // @Summary 更新用户
 // @Description 需要 write 或 admin 权限；非管理员只能更新自己的资料且不能修改角色。
 // @Tags 用户
@@ -103,10 +103,10 @@ func getUser(svcCtx *svc.ServiceContext) func(fiber.Ctx) (*models.SysUser, error
 // @Failure 403 {object} ErrorResponse
 // @Failure 404 {object} ErrorResponse
 // @Router /api/user/update [post]
-func updateUser(svcCtx *svc.ServiceContext) func(fiber.Ctx, *logic.UpdateUserInput) (*models.SysUser, error) {
+func UserUpdate(svcCtx *svc.ServiceContext) func(fiber.Ctx, *logic.UpdateUserInput) (*models.SysUser, error) {
 	return func(c fiber.Ctx, input *logic.UpdateUserInput) (*models.SysUser, error) {
 		defer web_.AuditLog(c, "更新用户")
-		id, err := parseUserId(c)
+		id, err := UserParseId(c)
 		if err != nil {
 			return nil, error_.NewCodeTextError(code_.ParamError, "用户 Id 无效")
 		}
@@ -124,7 +124,7 @@ func updateUser(svcCtx *svc.ServiceContext) func(fiber.Ctx, *logic.UpdateUserInp
 	}
 }
 
-// deleteUser godoc
+// UserDelete godoc
 // @Summary 删除用户
 // @Description 需要 admin 权限。
 // @Tags 用户
@@ -137,10 +137,10 @@ func updateUser(svcCtx *svc.ServiceContext) func(fiber.Ctx, *logic.UpdateUserInp
 // @Failure 403 {object} ErrorResponse
 // @Failure 404 {object} ErrorResponse
 // @Router /api/user/delete [post]
-func deleteUser(svcCtx *svc.ServiceContext) func(fiber.Ctx) (fiber.Map, error) {
+func UserDelete(svcCtx *svc.ServiceContext) func(fiber.Ctx) (fiber.Map, error) {
 	return func(c fiber.Ctx) (fiber.Map, error) {
 		defer web_.AuditLog(c, "删除用户")
-		id, err := parseUserId(c)
+		id, err := UserParseId(c)
 		if err != nil {
 			return nil, error_.NewCodeTextError(code_.ParamError, "用户 Id 无效")
 		}
@@ -155,7 +155,7 @@ type batchDeleteInput struct {
 	Ids []int64 `json:"ids"`
 }
 
-// batchDeleteUser godoc
+// UserBatchDelete godoc
 // @Summary 批量删除用户
 // @Description 需要 admin 权限。
 // @Tags 用户
@@ -168,7 +168,7 @@ type batchDeleteInput struct {
 // @Failure 401 {object} ErrorResponse
 // @Failure 403 {object} ErrorResponse
 // @Router /api/user/batchDelete [post]
-func batchDeleteUser(svcCtx *svc.ServiceContext) func(fiber.Ctx, *batchDeleteInput) (fiber.Map, error) {
+func UserBatchDelete(svcCtx *svc.ServiceContext) func(fiber.Ctx, *batchDeleteInput) (fiber.Map, error) {
 	return func(c fiber.Ctx, input *batchDeleteInput) (fiber.Map, error) {
 		defer web_.AuditLog(c, "批量删除用户")
 		if len(input.Ids) == 0 {
@@ -184,7 +184,7 @@ func batchDeleteUser(svcCtx *svc.ServiceContext) func(fiber.Ctx, *batchDeleteInp
 	}
 }
 
-func parseUserId(c fiber.Ctx) (int64, error) {
+func UserParseId(c fiber.Ctx) (int64, error) {
 	return strconv.ParseInt(c.Query("id"), 10, 64)
 }
 

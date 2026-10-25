@@ -2,7 +2,9 @@
   <section class="dashboard">
     <div class="dashboard-header">
       <div>
-        <h1>备份概览</h1>
+        <h1>
+          备份概览 <small v-if="settingStore.version">v{{ settingStore.version }}</small>
+        </h1>
         <p>查看当前 octo-backup 实例的资源配置情况。</p>
       </div>
       <a-button type="primary" @click="go('/sys/repository')"><fs-icon icon="lucide:plus" /> 添加存储仓库</a-button>
@@ -53,8 +55,10 @@ import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { getPluginInstancePage, getPluginInstanceSnapshots } from "/@/views/sys/plugin/plugin-api";
 import { getBackupPlanPage } from "/@/views/sys/plan/api";
+import { useSettingStore } from "/@/store/modules/settings";
 
 const router = useRouter();
+const settingStore = useSettingStore();
 const loading = ref(true);
 const repositoryCount = ref(0);
 const sourceCount = ref(0);

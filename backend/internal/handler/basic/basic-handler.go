@@ -38,8 +38,8 @@ const swaggerIndex = `<!doctype html>
 </body>
 </html>`
 
-// RegisterSwagger 注册 basic 模块的 Swagger UI 与 OpenAPI JSON 文档。
-func RegisterSwagger(app *fiber.App) {
+// BasicRegisterSwagger 注册 basic 模块的 Swagger UI 与 OpenAPI JSON 文档。
+func BasicRegisterSwagger(app *fiber.App) {
 	app.Get("/swagger", func(c fiber.Ctx) error {
 		return c.Redirect().Status(fiber.StatusMovedPermanently).To("/swagger/index.html")
 	})
@@ -47,7 +47,7 @@ func RegisterSwagger(app *fiber.App) {
 		return c.Redirect().Status(fiber.StatusMovedPermanently).To("/swagger/index.html")
 	})
 	app.Get("/swagger/doc.json", func(c fiber.Ctx) error {
-		document, err := swaggerDocument()
+		document, err := BasicSwaggerDocument()
 		if err != nil {
 			return err
 		}
@@ -56,10 +56,10 @@ func RegisterSwagger(app *fiber.App) {
 	app.Get("/swagger/index.html", func(c fiber.Ctx) error {
 		return c.Type("html").SendString(swaggerIndex)
 	})
-	app.Get("/swagger/*", swaggerAsset)
+	app.Get("/swagger/*", BasicSwaggerAsset)
 }
 
-func swaggerDocument() (string, error) {
+func BasicSwaggerDocument() (string, error) {
 	document := docs.SwaggerInfo.ReadDoc()
 	var specification map[string]any
 	if err := json.Unmarshal([]byte(document), &specification); err != nil {
@@ -73,7 +73,7 @@ func swaggerDocument() (string, error) {
 	return string(encoded), nil
 }
 
-func swaggerAsset(c fiber.Ctx) error {
+func BasicSwaggerAsset(c fiber.Ctx) error {
 	fileName := path.Clean(strings.TrimPrefix(c.Params("*"), "/"))
 	if fileName == "." || strings.HasPrefix(fileName, "../") {
 		return c.SendStatus(fiber.StatusNotFound)

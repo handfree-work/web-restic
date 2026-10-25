@@ -10,15 +10,15 @@ import (
 	"github.com/gofiber/fiber/v3"
 )
 
-func RegisterAuth(app *fiber.App, svcCtx *svc.ServiceContext) {
+func AuthRegister(app *fiber.App, svcCtx *svc.ServiceContext) {
 	routes := app.Group("/api/auth")
 	web_.RegisterRoutes(routes, svcCtx.Auth,
-		web_.Route{Path: "/register", Permission: web_.Guest, Handler: web_.HandleJSON(registerUser(svcCtx))},
-		web_.Route{Path: "/login", Permission: web_.Guest, Handler: web_.HandleJSON(loginUser(svcCtx))},
+		web_.Route{Path: "/register", Permission: web_.Guest, Handler: web_.HandleJSON(AuthRegisterUser(svcCtx))},
+		web_.Route{Path: "/login", Permission: web_.Guest, Handler: web_.HandleJSON(AuthLogin(svcCtx))},
 	)
 }
 
-// registerUser godoc
+// AuthRegisterUser godoc
 // @Summary 注册用户
 // @Description 注册首个用户会自动授予 admin 角色，后续注册用户为 read 角色。
 // @Tags 认证
@@ -29,7 +29,7 @@ func RegisterAuth(app *fiber.App, svcCtx *svc.ServiceContext) {
 // @Failure 400 {object} map[string]interface{}
 // @Failure 409 {object} map[string]interface{}
 // @Router /api/auth/register [post]
-func registerUser(svcCtx *svc.ServiceContext) func(fiber.Ctx, *logic.CreateUserInput) (*models.SysUser, error) {
+func AuthRegisterUser(svcCtx *svc.ServiceContext) func(fiber.Ctx, *logic.CreateUserInput) (*models.SysUser, error) {
 	return func(c fiber.Ctx, input *logic.CreateUserInput) (*models.SysUser, error) {
 		defer web_.AuditLog(c, "注册用户")
 		if true {
@@ -40,7 +40,7 @@ func registerUser(svcCtx *svc.ServiceContext) func(fiber.Ctx, *logic.CreateUserI
 	}
 }
 
-// loginUser godoc
+// AuthLogin godoc
 // @Summary 用户登录
 // @Description 登录成功后返回有效期默认 7 天的 JWT Bearer token。
 // @Tags 认证
@@ -51,7 +51,7 @@ func registerUser(svcCtx *svc.ServiceContext) func(fiber.Ctx, *logic.CreateUserI
 // @Failure 400 {object} map[string]interface{}
 // @Failure 401 {object} map[string]interface{}
 // @Router /api/auth/login [post]
-func loginUser(svcCtx *svc.ServiceContext) func(fiber.Ctx, *logic.LoginInput) (any, error) {
+func AuthLogin(svcCtx *svc.ServiceContext) func(fiber.Ctx, *logic.LoginInput) (any, error) {
 	return func(c fiber.Ctx, input *logic.LoginInput) (any, error) {
 		if input != nil {
 			c.Locals("auditUsername", input.Username)

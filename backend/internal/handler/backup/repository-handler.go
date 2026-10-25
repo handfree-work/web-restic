@@ -12,21 +12,21 @@ import (
 	"github.com/gofiber/fiber/v3"
 )
 
-// RegisterRepository 注册仓库数据和快照操作接口。
-func RegisterRepository(app *fiber.App, svcCtx *svc.ServiceContext) {
+// RepositoryRegister 注册仓库数据和快照操作接口。
+func RepositoryRegister(app *fiber.App, svcCtx *svc.ServiceContext) {
 	routes := app.Group("/api/plugin/instance")
 	web_.RegisterRoutes(routes, svcCtx.Auth,
-		web_.Route{Path: "/snapshots", Permission: web_.Read, Handler: web_.Handle(pluginInstanceSnapshots(svcCtx))},
-		web_.Route{Path: "/stats", Permission: web_.Read, Handler: web_.Handle(pluginInstanceStats(svcCtx))},
-		web_.Route{Path: "/snapshot-stats", Permission: web_.Read, Handler: web_.Handle(pluginInstanceSnapshotStats(svcCtx))},
-		web_.Route{Path: "/refresh-repository-data", Permission: web_.Write, Handler: web_.Handle(pluginInstanceRefreshRepositoryData(svcCtx))},
-		web_.Route{Path: "/check", Permission: web_.Write, Handler: web_.Handle(pluginInstanceCheck(svcCtx))},
-		web_.Route{Path: "/snapshot-browser", Permission: web_.Read, Handler: web_.Handle(pluginInstanceSnapshotBrowser(svcCtx))},
-		web_.Route{Path: "/forget-snapshot", Permission: web_.Write, Handler: web_.Handle(pluginInstanceForgetSnapshot(svcCtx))},
+		web_.Route{Path: "/snapshots", Permission: web_.Read, Handler: web_.Handle(RepositoryPluginInstanceSnapshots(svcCtx))},
+		web_.Route{Path: "/stats", Permission: web_.Read, Handler: web_.Handle(RepositoryPluginInstanceStats(svcCtx))},
+		web_.Route{Path: "/snapshot-stats", Permission: web_.Read, Handler: web_.Handle(RepositoryPluginInstanceSnapshotStats(svcCtx))},
+		web_.Route{Path: "/refresh-repository-data", Permission: web_.Write, Handler: web_.Handle(RepositoryPluginInstanceRefreshRepositoryData(svcCtx))},
+		web_.Route{Path: "/check", Permission: web_.Write, Handler: web_.Handle(RepositoryPluginInstanceCheck(svcCtx))},
+		web_.Route{Path: "/snapshot-browser", Permission: web_.Read, Handler: web_.Handle(RepositoryPluginInstanceSnapshotBrowser(svcCtx))},
+		web_.Route{Path: "/forget-snapshot", Permission: web_.Write, Handler: web_.Handle(RepositoryPluginInstanceForgetSnapshot(svcCtx))},
 	)
 }
 
-func parseRepositoryId(c fiber.Ctx) (int64, error) {
+func RepositoryParseRepositoryId(c fiber.Ctx) (int64, error) {
 	repositoryId, err := strconv.ParseInt(c.Query("id"), 10, 64)
 	if err != nil {
 		return 0, error_.NewCodeTextError(code_.ParamError, "仓库插件实例 Id 无效")
@@ -34,7 +34,7 @@ func parseRepositoryId(c fiber.Ctx) (int64, error) {
 	return repositoryId, nil
 }
 
-// pluginInstanceSnapshots godoc
+// RepositoryPluginInstanceSnapshots godoc
 // @Summary 查询仓库快照
 // @Description 返回 Restic 快照及已存在的备份日志关联；不存在的备份 Summary 不会返回。
 // @Tags 插件
@@ -44,9 +44,9 @@ func parseRepositoryId(c fiber.Ctx) (int64, error) {
 // @Param id query int64 true "仓库插件实例 Id"
 // @Success 200 {object} map[string]interface{}
 // @Router /api/plugin/instance/snapshots [post]
-func pluginInstanceSnapshots(svcCtx *svc.ServiceContext) func(fiber.Ctx) (any, error) {
+func RepositoryPluginInstanceSnapshots(svcCtx *svc.ServiceContext) func(fiber.Ctx) (any, error) {
 	return func(c fiber.Ctx) (any, error) {
-		repositoryId, err := parseRepositoryId(c)
+		repositoryId, err := RepositoryParseRepositoryId(c)
 		if err != nil {
 			return nil, err
 		}
@@ -54,7 +54,7 @@ func pluginInstanceSnapshots(svcCtx *svc.ServiceContext) func(fiber.Ctx) (any, e
 	}
 }
 
-// pluginInstanceStats godoc
+// RepositoryPluginInstanceStats godoc
 // @Summary 查询仓库统计
 // @Description 返回 repository_info 中缓存的仓库统计；缓存缺失时会先刷新仓库数据。
 // @Tags 插件
@@ -64,9 +64,9 @@ func pluginInstanceSnapshots(svcCtx *svc.ServiceContext) func(fiber.Ctx) (any, e
 // @Param id query int64 true "仓库插件实例 Id"
 // @Success 200 {object} map[string]interface{}
 // @Router /api/plugin/instance/stats [post]
-func pluginInstanceStats(svcCtx *svc.ServiceContext) func(fiber.Ctx) (any, error) {
+func RepositoryPluginInstanceStats(svcCtx *svc.ServiceContext) func(fiber.Ctx) (any, error) {
 	return func(c fiber.Ctx) (any, error) {
-		repositoryId, err := parseRepositoryId(c)
+		repositoryId, err := RepositoryParseRepositoryId(c)
 		if err != nil {
 			return nil, err
 		}
@@ -74,7 +74,7 @@ func pluginInstanceStats(svcCtx *svc.ServiceContext) func(fiber.Ctx) (any, error
 	}
 }
 
-// pluginInstanceSnapshotStats godoc
+// RepositoryPluginInstanceSnapshotStats godoc
 // @Summary 查询单个快照统计
 // @Description 优先读取备份日志缓存；没有统计时查询 Restic 并写入对应备份日志。
 // @Tags 插件
@@ -85,9 +85,9 @@ func pluginInstanceStats(svcCtx *svc.ServiceContext) func(fiber.Ctx) (any, error
 // @Param snapshotId query string true "Restic 快照 Id"
 // @Success 200 {object} map[string]interface{}
 // @Router /api/plugin/instance/snapshot-stats [post]
-func pluginInstanceSnapshotStats(svcCtx *svc.ServiceContext) func(fiber.Ctx) (any, error) {
+func RepositoryPluginInstanceSnapshotStats(svcCtx *svc.ServiceContext) func(fiber.Ctx) (any, error) {
 	return func(c fiber.Ctx) (any, error) {
-		repositoryId, err := parseRepositoryId(c)
+		repositoryId, err := RepositoryParseRepositoryId(c)
 		if err != nil {
 			return nil, err
 		}
@@ -96,7 +96,7 @@ func pluginInstanceSnapshotStats(svcCtx *svc.ServiceContext) func(fiber.Ctx) (an
 	}
 }
 
-// pluginInstanceRefreshRepositoryData godoc
+// RepositoryPluginInstanceRefreshRepositoryData godoc
 // @Summary 刷新仓库快照缓存
 // @Description 查询 Restic 快照和仓库统计并写入 repository_info，不查询备份 Summary。
 // @Tags 插件
@@ -106,9 +106,9 @@ func pluginInstanceSnapshotStats(svcCtx *svc.ServiceContext) func(fiber.Ctx) (an
 // @Param id query int64 true "仓库插件实例 Id"
 // @Success 200 {object} map[string]interface{}
 // @Router /api/plugin/instance/refresh-repository-data [post]
-func pluginInstanceRefreshRepositoryData(svcCtx *svc.ServiceContext) func(fiber.Ctx) (any, error) {
+func RepositoryPluginInstanceRefreshRepositoryData(svcCtx *svc.ServiceContext) func(fiber.Ctx) (any, error) {
 	return func(c fiber.Ctx) (any, error) {
-		repositoryId, err := parseRepositoryId(c)
+		repositoryId, err := RepositoryParseRepositoryId(c)
 		if err != nil {
 			return nil, err
 		}
@@ -116,9 +116,9 @@ func pluginInstanceRefreshRepositoryData(svcCtx *svc.ServiceContext) func(fiber.
 	}
 }
 
-func pluginInstanceCheck(svcCtx *svc.ServiceContext) func(fiber.Ctx) (any, error) {
+func RepositoryPluginInstanceCheck(svcCtx *svc.ServiceContext) func(fiber.Ctx) (any, error) {
 	return func(c fiber.Ctx) (any, error) {
-		repositoryId, err := parseRepositoryId(c)
+		repositoryId, err := RepositoryParseRepositoryId(c)
 		if err != nil {
 			return nil, err
 		}
@@ -126,9 +126,9 @@ func pluginInstanceCheck(svcCtx *svc.ServiceContext) func(fiber.Ctx) (any, error
 	}
 }
 
-func pluginInstanceSnapshotBrowser(svcCtx *svc.ServiceContext) func(fiber.Ctx) (any, error) {
+func RepositoryPluginInstanceSnapshotBrowser(svcCtx *svc.ServiceContext) func(fiber.Ctx) (any, error) {
 	return func(c fiber.Ctx) (any, error) {
-		repositoryId, err := parseRepositoryId(c)
+		repositoryId, err := RepositoryParseRepositoryId(c)
 		if err != nil {
 			return nil, err
 		}
@@ -140,7 +140,7 @@ func pluginInstanceSnapshotBrowser(svcCtx *svc.ServiceContext) func(fiber.Ctx) (
 	}
 }
 
-// pluginInstanceForgetSnapshot godoc
+// RepositoryPluginInstanceForgetSnapshot godoc
 // @Summary 删除仓库中的指定快照
 // @Tags 插件
 // @Accept json
@@ -150,9 +150,9 @@ func pluginInstanceSnapshotBrowser(svcCtx *svc.ServiceContext) func(fiber.Ctx) (
 // @Param snapshotId query string true "Restic 快照 Id"
 // @Success 200 {object} map[string]interface{}
 // @Router /api/plugin/instance/forget-snapshot [post]
-func pluginInstanceForgetSnapshot(svcCtx *svc.ServiceContext) func(fiber.Ctx) (fiber.Map, error) {
+func RepositoryPluginInstanceForgetSnapshot(svcCtx *svc.ServiceContext) func(fiber.Ctx) (fiber.Map, error) {
 	return func(c fiber.Ctx) (fiber.Map, error) {
-		repositoryId, err := parseRepositoryId(c)
+		repositoryId, err := RepositoryParseRepositoryId(c)
 		if err != nil {
 			return nil, err
 		}
