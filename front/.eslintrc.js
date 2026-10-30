@@ -34,7 +34,14 @@ module.exports = {
     "@typescript-eslint/no-inferrable-types": "off",
     "@typescript-eslint/no-empty-object-type": "off",
     "vue/require-default-prop": "off",
-    "vue/unplugin-vue-define-options": "off"
+    "vue/unplugin-vue-define-options": "off",
+    "vue/html-closing-bracket-newline": [
+      "error",
+      {
+        singleline: "never",
+        multiline: "always"
+      }
+    ]
     // "@typescript-eslint/no-unused-vars": [
     //   "error",
     //   {

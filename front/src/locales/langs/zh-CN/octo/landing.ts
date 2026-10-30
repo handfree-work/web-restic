@@ -1,0 +1,30 @@
+export default {
+  featuresLink: "核心能力",
+  login: "登录",
+  getStarted: "开始使用",
+  headline: "让备份真正成为",
+  headlineHighlight: "可以依赖的基础设施",
+  intro: "OctoBack 是一个基于 Restic 的远程备份管理系统。用一个清晰、轻量的控制台，管理仓库、主机、任务和恢复。",
+  console: "进入控制台",
+  learn: "了解能力",
+  selfHosted: "数据自托管",
+  manyRepositories: "支持多种仓库",
+  poweredByRestic: "基于 Restic",
+  overview: "BACKUP OVERVIEW",
+  live: "LIVE",
+  successRate: "最近 30 天备份成功率",
+  snapshotCount: "12 个快照",
+  healthy: "运行正常",
+  sectionTitle: "从备份到恢复，",
+  sectionHighlight: "一处管理",
+  sectionDescription: "把重复、分散的备份工作收拢起来，让团队专注于真正重要的数据。",
+  footer: "远程备份管理",
+  features: {
+    repositories: { title: "统一管理仓库", description: "Local、SFTP、S3 和 MinIO 仓库集中配置，密码只写入不回显。" },
+    plans: { title: "可追踪的备份任务", description: "按主机和计划组织任务，快速掌握每一次备份的执行状态。" },
+    restore: { title: "可靠的数据恢复", description: "从快照中找回需要的数据，恢复路径清晰，操作简单。" },
+    selfHosted: { title: "轻量自托管", description: "Go、SQLite 和 Docker Compose，部署在自己的环境中。" },
+    permissions: { title: "权限与审计", description: "按角色控制访问范围，让备份管理更符合团队协作。" },
+    restic: { title: "基于 Restic", description: "沿用成熟的去重、加密和快照能力，避免重复造轮子。" }
+  }
+};

@@ -2,6 +2,7 @@ import { CreateCrudOptionsRet, DelReq, dict } from "@fast-crud/fast-crud";
 import { Modal } from "ant-design-vue";
 import { h } from "vue";
 import { deleteRestoreTask, getRestoreTaskLog, getRestoreTaskPage, type RestoreTask } from "./api";
+import { useI18n } from "/@/locales";
 
 function renderLogContent(logs: Array<{ id: number; level: string; message: string; createdAt: number }>) {
   return logs.map((log) => {
@@ -17,21 +18,22 @@ function renderLogContent(logs: Array<{ id: number; level: string; message: stri
 }
 
 export default function (): CreateCrudOptionsRet<RestoreTask> {
+  const { t } = useI18n();
   const showLog = async (row: RestoreTask) => {
     const result = (await getRestoreTaskLog(row.id)) as { logs?: Array<{ id: number; level: string; message: string; createdAt: number }> };
     Modal.info({
-      title: `恢复日志 - 任务 ${row.id}`,
+      title: t("octo.restoreTask.logTitle", { id: row.id }),
       width: 980,
       wrapClassName: "restore-task-log-modal",
-      content: h("div", { class: "restore-task-log-terminal" }, result.logs?.length ? renderLogContent(result.logs) : "暂无恢复执行日志")
+      content: h("div", { class: "restore-task-log-terminal" }, result.logs?.length ? renderLogContent(result.logs) : t("octo.restoreTask.noLogs"))
     });
   };
   const statusDict = dict({
     data: [
-      { value: "queued", label: "排队中", color: "default" },
-      { value: "running", label: "执行中", color: "processing" },
-      { value: "success", label: "成功", color: "success" },
-      { value: "failed", label: "失败", color: "error" }
+      { value: "queued", label: t("octo.restoreTask.statuses.queued"), color: "default" },
+      { value: "running", label: t("octo.restoreTask.statuses.running"), color: "processing" },
+      { value: "success", label: t("octo.restoreTask.statuses.success"), color: "success" },
+      { value: "failed", label: t("octo.restoreTask.statuses.failed"), color: "error" }
     ]
   });
   return {
@@ -39,22 +41,22 @@ export default function (): CreateCrudOptionsRet<RestoreTask> {
       request: { pageRequest: ({ query, page }: any) => getRestoreTaskPage({ offset: page.offset, limit: page.limit, status: query?.status }), delRequest: ({ row }: DelReq<RestoreTask>) => deleteRestoreTask(row.id) },
       columns: {
         id: { title: "Id", type: "text", column: { width: 70 } },
-        title: { title: "恢复标题", type: "text", column: { width: 220 } },
+        title: { title: t("octo.restoreTask.restoreTitle"), type: "text", column: { width: 220 } },
         snapshotId: {
-          title: "快照 Id",
+          title: t("octo.restoreTask.snapshotId"),
           type: "text",
           column: {
             width: 180,
             cellRender: ({ value }: { value: string }) => h("a-typography-text", { ellipsis: { tooltip: value }, copyable: { text: value }, class: "restore-task-snapshot-id" }, () => value)
           }
         },
-        repositoryName: { title: "存储仓库", type: "text", column: { width: 150 } },
-        targetAccessName: { title: "目标主机", type: "text", column: { width: 150 } },
-        targetPath: { title: "目标目录", type: "text" },
-        progress: { title: "进度", type: "number", column: { width: 130, component: { name: "a-progress", vModel: "percent", size: "small" } } },
-        stage: { title: "阶段", type: "text", column: { width: 120 } },
+        repositoryName: { title: t("octo.restoreTask.repository"), type: "text", column: { width: 150 } },
+        targetAccessName: { title: t("octo.restoreTask.targetHost"), type: "text", column: { width: 150 } },
+        targetPath: { title: t("octo.restoreTask.targetPath"), type: "text" },
+        progress: { title: t("octo.restoreTask.progress"), type: "number", column: { width: 130, component: { name: "a-progress", vModel: "percent", size: "small" } } },
+        stage: { title: t("octo.restoreTask.stage"), type: "text", column: { width: 120 } },
         status: {
-          title: "状态",
+          title: t("octo.restoreTask.status"),
           type: "dict-select",
           search: { show: true },
           dict: statusDict,
@@ -74,9 +76,9 @@ export default function (): CreateCrudOptionsRet<RestoreTask> {
             }
           }
         },
-        error: { title: "错误信息", type: "text", column: { width: 220, show: false } },
-        startedAt: { title: "开始时间", type: "datetime", column: { width: 155 } },
-        finishedAt: { title: "结束时间", type: "datetime", column: { width: 155 } }
+        error: { title: t("octo.restoreTask.error"), type: "text", column: { width: 220, show: false } },
+        startedAt: { title: t("octo.restoreTask.startedAt"), type: "datetime", column: { width: 155 } },
+        finishedAt: { title: t("octo.restoreTask.finishedAt"), type: "datetime", column: { width: 155 } }
       } as any,
       rowHandle: {
         fixed: "right",
@@ -85,7 +87,7 @@ export default function (): CreateCrudOptionsRet<RestoreTask> {
           view: { show: false },
           edit: { show: false },
           copy: { show: false },
-          log: { text: "", title: "查看恢复日志", type: "link", icon: "ion:document-text-outline", click: ({ row }: { row: RestoreTask }) => showLog(row) }
+          log: { text: "", title: t("octo.restoreTask.viewLog"), type: "link", icon: "ion:document-text-outline", click: ({ row }: { row: RestoreTask }) => showLog(row) }
         }
       }
     }

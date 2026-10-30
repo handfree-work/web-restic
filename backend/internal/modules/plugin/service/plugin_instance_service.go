@@ -73,6 +73,14 @@ type PluginInstancePageResult struct {
 	Total   int64            `json:"total"`
 }
 
+type PluginInstanceActionInput struct {
+	Form       map[string]any `json:"form"`
+	Params     map[string]any `json:"params"`
+	PluginName string         `json:"pluginName"`
+	PluginType string         `json:"pluginType"`
+	ActionName string         `json:"actionName"`
+}
+
 func (s *PluginInstanceService) GetSimpleByIds(ids []int64) ([]map[string]any, error) {
 	if len(ids) == 0 {
 		return []map[string]any{}, nil
@@ -644,41 +652,81 @@ func (s *PluginInstanceService) Page(q *PluginInstancePageQuery) (*PluginInstanc
 	}
 	return &PluginInstancePageResult{Offset: off, Limit: lim, Records: out, Total: page.Total}, nil
 }
-func (s *PluginInstanceService) Action(id int64, action string, params map[string]any) (any, error) {
-	row, err := db_.New[models.PluginInstance](db_.NewCtx(s.ctx, s.svcCtx.Db)).GetById(id)
-	if err != nil || row == nil {
-		return nil, error_.NewTextError("插件实例不存在")
+func (s *PluginInstanceService) Action(input PluginInstanceActionInput) (any, error) {
+	if input.Form == nil || input.PluginName == "" || input.PluginType == "" || input.ActionName == "" {
+		return nil, error_.NewTextError("插件 action 请求参数不完整")
 	}
-	definition, ok := s.svcCtx.Plugins.Get(row.PluginName)
+	definition, ok := s.svcCtx.Plugins.Get(input.PluginName)
 	if !ok {
 		return nil, error_.NewTextError("插件不存在")
 	}
-	if row.PluginType != string(definition.Metadata.Type) {
-		return nil, error_.NewTextError("插件实例类型与插件定义不匹配")
+	if input.PluginType != string(definition.Metadata.Type) {
+		return nil, error_.NewTextError("插件类型与插件定义不匹配")
 	}
-	codec, err := s.secretCodec()
-	if err != nil {
-		return nil, err
-	}
-	config, err := codec.DecodeYAML([]byte(row.ConfigYAML), secretFields(definition.Metadata.Fields))
-	if err != nil {
-		return nil, err
-	}
-	vars := map[string]any{}
-	if strings.TrimSpace(row.Vars) != "" {
-		if err := yaml.Unmarshal([]byte(row.Vars), &vars); err != nil {
-			return nil, error_.NewWrapError("解析插件状态失败", err)
+	allowed := false
+	for _, action := range definition.Metadata.Actions {
+		if action.Name == input.ActionName {
+			allowed = true
+			break
 		}
 	}
-	s.vars, s.varId = vars, id
-	pluginContext := &plugin.PluginContext{PluginService: s}
-	instance, err := s.svcCtx.Plugins.NewInstance(row.PluginName, config, pluginContext)
-	if err != nil {
-		return nil, error_.NewWrapError(fmt.Sprintf("插件 %s 实例化失败", row.PluginName), err)
+	if !allowed {
+		return nil, plugin.NewActionNotFoundError()
 	}
-	result, err := instance.ExecuteAction(s.ctx, action, params)
+	form := input.Form
+	config, _ := form["config"].(map[string]any)
+	if config == nil {
+		config = map[string]any{}
+		form["config"] = config
+	}
+	if id := strings.TrimSpace(fmt.Sprint(form["id"])); id != "" && id != "<nil>" && id != "0" {
+		parsedId, err := strconv.ParseInt(id, 10, 64)
+		if err != nil || parsedId <= 0 {
+			return nil, error_.NewTextError("插件实例 Id 无效")
+		}
+		row, err := db_.New[models.PluginInstance](db_.NewCtx(s.ctx, s.svcCtx.Db)).GetById(parsedId)
+		if err != nil {
+			return nil, error_.NewWrapError("读取插件实例配置失败", err)
+		}
+		if row == nil || row.PluginName != input.PluginName || row.PluginType != input.PluginType {
+			return nil, error_.NewTextError("插件实例不存在或类型不匹配")
+		}
+		codec, err := s.secretCodec()
+		if err != nil {
+			return nil, err
+		}
+		storedConfig, err := codec.DecodeYAML([]byte(row.ConfigYAML), secretFields(definition.Metadata.Fields))
+		if err != nil {
+			return nil, error_.NewWrapError("解密插件实例配置失败", err)
+		}
+		for _, field := range definition.Metadata.Fields {
+			if !field.Encrypt {
+				continue
+			}
+			storedValue, exists := storedConfig[field.Key]
+			if !exists {
+				continue
+			}
+			if submitted, exists := config[field.Key]; !exists || submitted == maskSecret(fmt.Sprint(storedValue)) {
+				config[field.Key] = storedValue
+			}
+		}
+		vars := map[string]any{}
+		if strings.TrimSpace(row.Vars) != "" {
+			if err := yaml.Unmarshal([]byte(row.Vars), &vars); err != nil {
+				return nil, error_.NewWrapError("解析插件状态失败", err)
+			}
+		}
+		s.vars, s.varId = vars, parsedId
+	}
+	pluginContext := &plugin.PluginContext{PluginService: s}
+	instance, err := s.svcCtx.Plugins.NewInstance(input.PluginName, config, pluginContext)
 	if err != nil {
-		return nil, error_.NewWrapError(fmt.Sprintf("插件 %s action %s 执行失败", row.PluginName, action), err)
+		return nil, error_.NewWrapError(fmt.Sprintf("插件 %s 实例化失败", input.PluginName), err)
+	}
+	result, err := instance.ExecuteAction(s.ctx, input.ActionName, input.Params)
+	if err != nil {
+		return nil, error_.NewWrapError(fmt.Sprintf("插件 %s action %s 执行失败", input.PluginName, input.ActionName), err)
 	}
 	return result, nil
 }

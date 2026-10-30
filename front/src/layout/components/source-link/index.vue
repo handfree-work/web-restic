@@ -1,15 +1,17 @@
 <template>
   <div v-if="showSourceLink" class="fs-source-link-group">
-    <div class="fs-source-link" @click="goSource('https://github.com/handfree-work/octo-backup')">OctoBack 源码</div>
+    <div class="fs-source-link" @click="goSource('https://github.com/handfree-work/octo-backup')">{{ t("octo.common.sourceCodeLink") }}</div>
   </div>
 </template>
 
 <script lang="ts">
 import { defineComponent, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import { useI18n } from "/@/locales";
 export default defineComponent({
   name: "FsSourceLink",
   setup() {
+    const { t } = useI18n();
     const router = useRouter();
     const showSourceLink = ref(false);
     watch(
@@ -28,7 +30,8 @@ export default defineComponent({
     }
     return {
       goSource,
-      showSourceLink
+      showSourceLink,
+      t
     };
   }
 });

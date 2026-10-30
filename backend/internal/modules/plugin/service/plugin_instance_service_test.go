@@ -521,8 +521,10 @@ func TestPluginCreateUpdateUsesConfiguredMasterKey(t *testing.T) {
 	}
 
 	registry := plugin.NewRegistry()
+	var accessExecutor *configCaptureExecutor
 	definition, err := plugin.NewDefinition([]byte("type: access\nname: access.test\ntitle: Test\nversion: 1\nfields:\n  - {key: secret, title: Secret, type: password, encrypt: true}\n  - {key: account, title: Account, type: string, required: true}\n  - {key: region, title: Region, type: string}\nactions:\n  - {name: onTest}\n"), func(config map[string]any) (plugin.PluginInstance, error) {
-		return &configCaptureExecutor{config: config}, nil
+		accessExecutor = &configCaptureExecutor{config: config}
+		return accessExecutor, nil
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -560,6 +562,20 @@ func TestPluginCreateUpdateUsesConfiguredMasterKey(t *testing.T) {
 		t.Fatalf("created plugin id = %#v, want *int64", created["id"])
 	}
 	id := *idPtr
+	maskedForm := map[string]any{"id": id, "pluginType": "access", "pluginName": "access.test", "config": map[string]any{"secret": maskSecret("top-secret"), "account": "account-1", "region": "cn-shanghai"}}
+	if _, err := service.Action(PluginInstanceActionInput{Form: maskedForm, PluginType: "access", PluginName: "access.test", ActionName: "onTest"}); err != nil {
+		t.Fatalf("action with unchanged masked secret: %v", err)
+	}
+	if accessExecutor.config["secret"] != "top-secret" {
+		t.Fatalf("unchanged masked secret was not restored: %#v", accessExecutor.config)
+	}
+	maskedForm["config"].(map[string]any)["secret"] = "changed-secret"
+	if _, err := service.Action(PluginInstanceActionInput{Form: maskedForm, PluginType: "access", PluginName: "access.test", ActionName: "onTest"}); err != nil {
+		t.Fatalf("action with changed secret: %v", err)
+	}
+	if accessExecutor.config["secret"] != "changed-secret" {
+		t.Fatalf("changed secret was not used: %#v", accessExecutor.config)
+	}
 	info, err := service.Info(id)
 	if err != nil || info["config"].(map[string]any)["account"] != "account-1" {
 		t.Fatalf("plugin info = %#v, error = %v; want complete config", info, err)
@@ -599,8 +615,22 @@ func TestPluginCreateUpdateUsesConfiguredMasterKey(t *testing.T) {
 	if decoded["secret"] != "" || decoded["region"] != "" {
 		t.Fatalf("updated config = %#v", decoded)
 	}
-	if _, err := service.Action(id, "onTest", nil); err != nil {
+	if _, err := service.Action(PluginInstanceActionInput{
+		Form:       map[string]any{"id": id, "pluginType": "access", "pluginName": "access.test", "config": map[string]any{"secret": "", "account": "account-1", "region": ""}},
+		PluginType: "access",
+		PluginName: "access.test",
+		ActionName: "onTest",
+	}); err != nil {
 		t.Fatalf("action should load decrypted config: %v", err)
+	}
+	if _, err := service.Action(PluginInstanceActionInput{
+		Form:       map[string]any{"pluginType": "access", "pluginName": "access.test", "config": map[string]any{"account": "new-account", "region": "cn-shanghai"}},
+		PluginType: "access",
+		PluginName: "access.test",
+		ActionName: "onTest",
+		Params:     map[string]any{"probe": true},
+	}); err != nil {
+		t.Fatalf("action should instantiate a new form without an id: %v", err)
 	}
 
 	page, err := service.Page(&PluginInstancePageQuery{Offset: -10, Limit: 10, PluginType: "access", Name: "修改"})
@@ -626,7 +656,8 @@ func TestPluginCreateUpdateUsesConfiguredMasterKey(t *testing.T) {
 	if _, err := service.Update(repositoryId, &PluginInstanceInput{Config: map[string]any{"password": ""}}); err != nil {
 		t.Fatalf("blank repository password should preserve the configured password: %v", err)
 	}
-	result, err := service.Action(repositoryId, "onBuild", nil)
+	repositoryForm := map[string]any{"id": repositoryId, "pluginType": "repository", "pluginName": "repository.test", "config": map[string]any{"accessId": id, "path": "backup", "password": maskSecret("repo-secret")}}
+	result, err := service.Action(PluginInstanceActionInput{Form: repositoryForm, PluginType: "repository", PluginName: "repository.test", ActionName: "onBuild"})
 	if err != nil {
 		t.Fatalf("repository action: %v", err)
 	}
@@ -634,7 +665,7 @@ func TestPluginCreateUpdateUsesConfiguredMasterKey(t *testing.T) {
 		t.Fatal("repository action should return a result")
 	}
 	params := map[string]any{"path": "/etc", "access": "untrusted"}
-	if _, err := service.Action(repositoryId, "onBuild", params); err != nil {
+	if _, err := service.Action(PluginInstanceActionInput{Form: repositoryForm, Params: params, PluginType: "repository", PluginName: "repository.test", ActionName: "onBuild"}); err != nil {
 		t.Fatal(err)
 	}
 	if repositoryExecutor.params["path"] != "/etc" || params["access"] != "untrusted" {

@@ -1,6 +1,8 @@
 <template>
   <fs-page class="audit-log-page">
-    <template #header><div class="title">审计日志</div></template>
+    <template #header
+      ><div class="title">{{ t("octo.audit.title") }}</div></template
+    >
     <fs-crud ref="crudRef" v-bind="crudBinding" />
   </fs-page>
 </template>
@@ -8,6 +10,8 @@
 import { onMounted } from "vue";
 import { useFs } from "@fast-crud/fast-crud";
 import { createCrudOptions } from "./crud";
+import { useI18n } from "/@/locales";
+const { t } = useI18n();
 const { crudBinding, crudRef, crudExpose } = useFs({ createCrudOptions });
 onMounted(() => crudExpose.doRefresh());
 defineOptions({ name: "AuditLog" });

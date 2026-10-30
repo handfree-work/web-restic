@@ -1,10 +1,10 @@
 export const headerResource = [
   {
-    title: "项目",
+    title: "octo.nav.project",
     name: "project",
     children: [
-      { title: "项目介绍", path: "/about/index", meta: { icon: "lucide:info" } },
-      { title: "存储仓库", path: "/sys/repository", meta: { icon: "lucide:database" } }
+      { title: "octo.nav.about", path: "/about/index", meta: { icon: "lucide:info" } },
+      { title: "octo.nav.repository", path: "/sys/repository", meta: { icon: "lucide:database" } }
     ]
   }
 ];

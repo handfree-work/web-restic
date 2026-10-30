@@ -2,14 +2,14 @@
   <fs-page class="repository-detail-page">
     <a-page-header class="repository-detail-header" :title="repositoryTitle" @back="goBack">
       <template #subTitle>
-        <span>Restic 仓库快照</span>
+        <span>{{ t("octo.repository.subtitle") }}</span>
       </template>
       <template #extra>
         <a-space>
-          <a-tooltip title="校验仓库数据完整性，不会修改仓库内容">
-            <a-button type="primary" :loading="actionLoading" @click="checkRepository">检查</a-button>
+          <a-tooltip :title="t('octo.repository.checkTooltip')">
+            <a-button type="primary" :loading="actionLoading" @click="checkRepository">{{ t("octo.repository.check") }}</a-button>
           </a-tooltip>
-          <a-button :loading="loading" @click="loadSnapshots(true)">刷新快照</a-button>
+          <a-button :loading="loading" @click="loadSnapshots(true)">{{ t("octo.repository.refresh") }}</a-button>
         </a-space>
       </template>
     </a-page-header>
@@ -23,11 +23,11 @@
               <h2>Snapshots</h2>
             </div>
             <span>
-              <a-tag color="blue">{{ snapshots.length }} 个</a-tag>
-              <a-tag color="green">占 {{ formatBytes(repositoryStats?.total_size) }}</a-tag>
+              <a-tag color="blue">{{ t("octo.repository.snapshotCount", { count: snapshots.length }) }}</a-tag>
+              <a-tag color="green">{{ t("octo.repository.size", { size: formatBytes(repositoryStats?.total_size) }) }}</a-tag>
             </span>
           </div>
-          <a-empty v-if="!snapshots.length && !loading" description="仓库中暂无快照" />
+          <a-empty v-if="!snapshots.length && !loading" :description="t('octo.repository.emptySnapshots')" />
           <div v-else class="snapshot-list">
             <div v-for="group in snapshotGroups" :key="group.tag" class="snapshot-group">
               <div class="snapshot-group-title">
@@ -38,7 +38,7 @@
                 ><span class="snapshot-item-body"
                   ><span class="snapshot-time-row"
                     ><strong>{{ formatDate(snapshot.time) }}</strong
-                    ><a-tag v-for="tag in snapshot.tags?.length ? snapshot.tags : ['无标签']" :key="tag" color="blue">{{ tag }}</a-tag></span
+                    ><a-tag v-for="tag in snapshot.tags?.length ? snapshot.tags : [t('octo.repository.noTag')]" :key="tag" color="blue">{{ tag }}</a-tag></span
                   ><span class="snapshot-id">{{ snapshot.id }}</span></span
                 >
                 <RightOutlined />
@@ -54,26 +54,29 @@
                 <h1>{{ formatDate(selectedSnapshot.time) }}</h1>
               </div>
               <a-space>
-                <a-tag color="green">已保存</a-tag>
-                <a-button danger :loading="snapshotDeleting" @click="deleteSelectedSnapshot">删除快照</a-button>
+                <a-tag color="green">{{ t("octo.repository.saved") }}</a-tag>
+                <a-button danger :loading="snapshotDeleting" @click="deleteSelectedSnapshot">{{ t("octo.repository.deleteSnapshot") }}</a-button>
               </a-space>
             </div>
             <a-divider />
             <div class="summary-section snapshot-info-section">
-              <div class="section-title">快照信息</div>
+              <div class="section-title">{{ t("octo.repository.snapshotInfo") }}</div>
               <div class="summary-grid snapshot-info-grid">
                 <div class="summary-item">
                   <span>Snapshot Id</span>
-                  <strong><fs-copyable :model-value="selectedSnapshot.id" inline :button="{ text: '复制', showOnHover: true }" /></strong>
+                  <strong><fs-copyable :model-value="selectedSnapshot.id" inline :button="{ text: t('octo.repository.copy'), showOnHover: true }" /></strong>
                 </div>
                 <div class="summary-item">
-                  <span>主机</span><strong>{{ selectedSnapshot.hostname || "未知" }}</strong>
+                  <span>{{ t("octo.repository.host") }}</span
+                  ><strong>{{ selectedSnapshot.hostname || t("octo.repository.unknown") }}</strong>
                 </div>
                 <div class="summary-item">
-                  <span>用户</span><strong>{{ selectedSnapshot.username || "未知" }}</strong>
+                  <span>{{ t("octo.repository.user") }}</span
+                  ><strong>{{ selectedSnapshot.username || t("octo.repository.unknown") }}</strong>
                 </div>
                 <div class="summary-item">
-                  <span>标签</span><strong>{{ formatTags(selectedSnapshot.tags) }}</strong>
+                  <span>{{ t("octo.repository.tags") }}</span
+                  ><strong>{{ formatTags(selectedSnapshot.tags) }}</strong>
                 </div>
               </div>
               <a-spin :spinning="selectedSnapshotStatsLoading">
@@ -83,11 +86,11 @@
                     <strong>{{ entry.value }}</strong>
                   </div>
                 </div>
-                <a-empty v-else-if="!selectedSnapshotStatsLoading" description="暂无快照统计" />
+                <a-empty v-else-if="!selectedSnapshotStatsLoading" :description="t('octo.repository.noStats')" />
               </a-spin>
             </div>
             <div v-if="snapshotSummaryEntries.length" class="summary-section">
-              <div class="section-title">备份 Summary</div>
+              <div class="section-title">{{ t("octo.repository.summary") }}</div>
               <div class="summary-grid">
                 <div v-for="entry in snapshotSummaryEntries" :key="entry.key" class="summary-item">
                   <span>{{ entry.label }}</span>
@@ -97,11 +100,11 @@
             </div>
             <div class="paths-section">
               <div class="mb-2">
-                <a-button type="primary" :disabled="!restorePaths.length" @click="openRestoreDialog">恢复所选</a-button>
+                <a-button type="primary" :disabled="!restorePaths.length" @click="openRestoreDialog">{{ t("octo.repository.restoreSelected") }}</a-button>
               </div>
               <div v-if="selectedSnapshot.paths?.length" class="backup-path-list">
                 <div class="paths-heading">
-                  <div class="section-title">恢复备份目录</div>
+                  <div class="section-title">{{ t("octo.repository.backupPaths") }}</div>
                 </div>
                 <a-checkbox-group v-model:value="selectedBackupPaths">
                   <label v-for="path in selectedSnapshot.paths" :key="path" class="backup-path-item">
@@ -111,26 +114,26 @@
                   </label>
                 </a-checkbox-group>
               </div>
-              <a-empty v-else description="没有备份路径" />
+              <a-empty v-else :description="t('octo.repository.noPaths')" />
             </div>
             <div class="browser-section">
-              <div class="section-title">恢复指定路径</div>
+              <div class="section-title">{{ t("octo.repository.restoreSpecificPath") }}</div>
               <a-spin :spinning="browserLoading">
                 <a-directory-tree :key="selectedSnapshot.id" v-model:checked-keys="selectedPaths" :tree-data="browserTree" :load-data="loadBrowserNode" :show-icon="true" checkable block-node />
               </a-spin>
             </div>
           </template>
-          <a-empty v-else description="选择一个快照查看详情" />
+          <a-empty v-else :description="t('octo.repository.selectSnapshot')" />
         </section>
       </div>
     </a-spin>
-    <a-modal v-model:open="restoreVisible" title="创建恢复任务" :confirm-loading="restoreLoading" width="800px" @ok="submitRestore">
-      <a-alert type="warning" show-icon message="如果目标目录已有同名文件，恢复时会用备份中的文件覆盖它" />
+    <a-modal v-model:open="restoreVisible" :title="t('octo.repository.createRestore')" :confirm-loading="restoreLoading" width="800px" @ok="submitRestore">
+      <a-alert type="warning" show-icon :message="t('octo.repository.overwriteWarning')" />
       <a-form class="restore-form mt-2">
-        <a-form-item label="目标 SSH 授权" required>
+        <a-form-item :label="t('octo.repository.targetAccess')" required>
           <AccessSelector v-model="restoreForm.targetAccessId" />
         </a-form-item>
-        <a-form-item label="恢复到主机目录" required>
+        <a-form-item :label="t('octo.repository.targetPath')" required>
           <RestorePathSelector v-model="restoreForm.targetPath" :source-paths="restorePaths" :instance-id="restoreForm.targetAccessId" action="onListPaths" @path-status="onRestorePathStatus" />
         </a-form-item>
       </a-form>
@@ -155,6 +158,7 @@ import { createRestoreTask } from "/@/views/sys/restore-task/api";
 import AccessSelector from "/@/components/access-selector/index.vue";
 import RestorePathSelector from "/@/components/restore-path-selector/index.vue";
 import { compactRestorePaths } from "/@/components/restore-path-selector/preview";
+import { useI18n } from "/@/locales";
 interface Snapshot {
   id: string;
   time?: string;
@@ -175,6 +179,7 @@ interface BrowserEntry {
   mode?: string;
 }
 const route = useRoute();
+const { t } = useI18n();
 const loading = ref(false);
 const errorMessage = ref("");
 const repositoryName = ref("");
@@ -182,7 +187,7 @@ const snapshots = ref<Snapshot[]>([]);
 const selectedSnapshot = ref<Snapshot>();
 const snapshotStatsLoadingIds = ref<string[]>([]);
 const repositoryStats = ref<{ total_size?: number; total_file_count?: number; snapshot_count?: number }>();
-const repositoryTitle = computed(() => (repositoryName.value ? `${repositoryName.value}` : "仓库详情"));
+const repositoryTitle = computed(() => (repositoryName.value ? `${repositoryName.value}` : t("octo.repository.title")));
 const browserLoading = ref(false);
 const browserEntries = ref<BrowserEntry[]>([]);
 const browserLoaded = ref(false);
@@ -203,12 +208,10 @@ const snapshotStatsEntries = computed(() => {
   if (!stats || typeof stats !== "object" || Array.isArray(stats)) {
     return [];
   }
-  const labels: Record<string, string> = {
-    total_size: "逻辑大小",
-    total_file_count: "文件数",
-    total_directory_count: "目录数",
-    total_symlink_count: "符号链接数"
-  };
+  const labels: Record<string, string> = {};
+  ["total_size", "total_file_count", "total_directory_count", "total_symlink_count"].forEach((labelKey) => {
+    labels[labelKey] = t(`octo.repository.stats.${labelKey}`);
+  });
   return Object.entries(stats).map(([key, value]) => {
     let renderedValue = String(value);
     if (key === "total_size" && typeof value === "number") {
@@ -222,21 +225,10 @@ const snapshotSummaryEntries = computed(() => {
   if (!summary || typeof summary !== "object" || Array.isArray(summary)) {
     return [];
   }
-  const labels: Record<string, string> = {
-    backup_start: "开始时间",
-    backup_end: "结束时间",
-    total_files_processed: "处理文件",
-    total_bytes_processed: "处理字节",
-    total_duration: "耗时（秒）",
-    files_new: "新增文件",
-    files_changed: "变更文件",
-    files_unmodified: "未变更文件",
-    dirs_new: "新增目录",
-    dirs_changed: "变更目录",
-    dirs_unmodified: "未变更目录",
-    data_added: "新增数据",
-    data_added_packed: "新增压缩数据"
-  };
+  const labels: Record<string, string> = {};
+  ["backup_start", "backup_end", "total_files_processed", "total_bytes_processed", "total_duration", "files_new", "files_changed", "files_unmodified", "dirs_new", "dirs_changed", "dirs_unmodified", "data_added", "data_added_packed"].forEach((labelKey) => {
+    labels[labelKey] = t(`octo.repository.summaryLabels.${labelKey}`);
+  });
   return Object.entries(summary)
     .filter(([key]) => key !== "snapshot_id")
     .map(([key, value]) => {
@@ -301,11 +293,11 @@ function goBack() {
   window.location.hash = "#/sys/repository";
 }
 function formatDate(value?: string) {
-  if (!value) return "未知时间";
+  if (!value) return t("octo.repository.unknownTime");
   return new Date(value).toLocaleString("zh-CN", { hour12: false });
 }
 function formatTags(tags?: string[]) {
-  return tags?.length ? tags.join(", ") : "无标签";
+  return tags?.length ? tags.join(", ") : t("octo.repository.noTag");
 }
 function formatBytes(value?: number) {
   if (!value) return "-";
@@ -344,7 +336,7 @@ async function loadSnapshotStats(snapshot: Snapshot) {
     }
   } catch (error: any) {
     if (selectedSnapshot.value?.id === snapshot.id) {
-      message.error(error?.message || "加载快照统计失败");
+      message.error(error?.message || t("octo.repository.loadStatsFailed"));
     }
   } finally {
     snapshotStatsLoadingIds.value = snapshotStatsLoadingIds.value.filter((id) => id !== snapshot.id);
@@ -352,11 +344,11 @@ async function loadSnapshotStats(snapshot: Snapshot) {
 }
 async function submitRestore() {
   if (!selectedSnapshot.value || !restoreForm.value.targetAccessId || restoreForm.value.targetPath.length !== 1) {
-    message.error("请选择恢复路径、目标主机和目标目录");
+    message.error(t("octo.repository.restoreSelectionRequired"));
     return;
   }
   if (restorePathIsEmpty.value === false) {
-    message.error("请选择一个空目录");
+    message.error(t("octo.repository.emptyDirectoryRequired"));
     return;
   }
   restoreLoading.value = true;
@@ -369,10 +361,10 @@ async function submitRestore() {
       targetPath: restoreForm.value.targetPath[0],
       selectedPaths: restorePaths.value
     });
-    message.success("恢复任务已创建");
+    message.success(t("octo.repository.restoreCreated"));
     restoreVisible.value = false;
   } catch (error: any) {
-    message.error(error?.message || "创建恢复任务失败");
+    message.error(error?.message || t("octo.repository.restoreFailed"));
   } finally {
     restoreLoading.value = false;
   }
@@ -383,19 +375,19 @@ function deleteSelectedSnapshot() {
   }
   const snapshot = selectedSnapshot.value;
   Modal.confirm({
-    title: "确认删除快照",
-    content: `删除快照“${formatDate(snapshot.time)}”后将清理其不再使用的数据，操作不可恢复。确定继续吗？`,
-    okText: "删除",
+    title: t("octo.repository.confirmDelete"),
+    content: t("octo.repository.deleteWarning", { time: formatDate(snapshot.time) }),
+    okText: t("octo.repository.delete"),
     okType: "danger",
-    cancelText: "取消",
+    cancelText: t("octo.repository.cancel"),
     onOk: async () => {
       snapshotDeleting.value = true;
       try {
         await forgetPluginInstanceSnapshot(String(route.params.id), snapshot.id);
-        message.success("快照已删除");
+        message.success(t("octo.repository.snapshotDeleted"));
         await loadSnapshots();
       } catch (error: any) {
-        message.error(error?.message || "删除快照失败");
+        message.error(error?.message || t("octo.repository.deleteFailed"));
       } finally {
         snapshotDeleting.value = false;
       }
@@ -439,7 +431,7 @@ async function loadSnapshots(refresh = false) {
       await selectSnapshot(snapshots.value[0], false);
     }
   } catch (error: any) {
-    errorMessage.value = error?.message || "加载仓库快照失败";
+    errorMessage.value = error?.message || t("octo.repository.loadFailed");
   } finally {
     loading.value = false;
   }
@@ -449,9 +441,9 @@ async function checkRepository() {
   actionLoading.value = true;
   try {
     await checkPluginInstanceRepository(String(route.params.id));
-    message.success("仓库检查完成");
+    message.success(t("octo.repository.checkComplete"));
   } catch (error: any) {
-    message.error(error?.message || "仓库检查失败");
+    message.error(error?.message || t("octo.repository.checkFailed"));
   } finally {
     actionLoading.value = false;
   }

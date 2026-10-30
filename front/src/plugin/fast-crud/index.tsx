@@ -144,7 +144,11 @@ function install(app: any, options: any = {}) {
             span: null
           },
           wrapper: {
-            saveRemind: false
+            saveRemind: false,
+            buttons: {
+              copy: { show: false },
+              paste: { show: false }
+            }
             // inner: true,
             // innerContainerSelector: "main.fs-framework-content"
           }

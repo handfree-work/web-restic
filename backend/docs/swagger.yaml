@@ -24,6 +24,21 @@ definitions:
       total:
         type: integer
     type: object
+  backup.pluginInstanceActionRequest:
+    properties:
+      actionName:
+        type: string
+      form:
+        additionalProperties: {}
+        type: object
+      params:
+        additionalProperties: {}
+        type: object
+      pluginName:
+        type: string
+      pluginType:
+        type: string
+    type: object
   logic.CreateUserInput:
     properties:
       nickName:
@@ -224,6 +239,30 @@ paths:
       summary: 查询备份日志详情
       tags:
       - 备份计划
+  /api/plugin/instance/action:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 插件表单与 action 参数
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/backup.pluginInstanceActionRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - bearerAuth: []
+      summary: 执行插件 action
+      tags:
+      - 插件
   /api/plugin/instance/forget-snapshot:
     post:
       consumes:

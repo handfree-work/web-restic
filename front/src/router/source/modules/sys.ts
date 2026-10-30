@@ -3,7 +3,7 @@ import BasicLayout from "/@/vben/layouts/basic/layout.vue";
 
 export const sysResources = [
   {
-    title: "系统管理",
+    title: "octo.nav.system",
     name: "sys",
     path: "/sys",
     redirect: "/sys/authority",
@@ -13,7 +13,7 @@ export const sysResources = [
     },
     children: [
       {
-        title: "用户管理",
+        title: "octo.nav.user",
         name: "user",
         meta: {
           icon: "ion:person-outline",
@@ -24,57 +24,57 @@ export const sysResources = [
         component: "/sys/authority/user/index.vue"
       },
       {
-        title: "授权管理",
+        title: "octo.nav.access",
         name: "access",
         meta: { icon: "ion:key-outline", permission: "read" },
         path: "/sys/access",
         component: "/sys/access/index.vue"
       },
       {
-        title: "存储仓库",
+        title: "octo.nav.repository",
         name: "repository",
         meta: { icon: "ion:server-outline", permission: "read" },
         path: "/sys/repository",
         component: "/sys/repository/index.vue"
       },
-      { title: "仓库详情", name: "repository-detail", meta: { hideInMenu: true, permission: "read" }, path: "/sys/repository/:id", component: "/sys/repository/detail.vue" },
+      { title: "octo.nav.repositoryDetail", name: "repository-detail", meta: { hideInMenu: true, permission: "read" }, path: "/sys/repository/:id", component: "/sys/repository/detail.vue" },
       {
-        title: "数据资源",
+        title: "octo.nav.source",
         name: "source",
         meta: { icon: "ion:folder-open-outline", permission: "read" },
         path: "/sys/source",
         component: "/sys/source/index.vue"
       },
       {
-        title: "备份计划",
+        title: "octo.nav.plan",
         name: "plan",
         meta: { icon: "ion:calendar-outline", permission: "read" },
         path: "/sys/plan",
         component: "/sys/plan/index.vue"
       },
       {
-        title: "备份数据流",
+        title: "octo.nav.planFlow",
         name: "plan-flow",
         meta: { icon: "ion:git-network-outline", permission: "read" },
         path: "/sys/plan/flow",
         component: "/sys/plan/flow/index.vue"
       },
       {
-        title: "备份日志",
+        title: "octo.nav.planRuns",
         name: "plan-runs",
         meta: { icon: "ion:document-text-outline", permission: "read" },
         path: "/sys/plan/runs",
         component: "/sys/plan/runs/index.vue"
       },
       {
-        title: "恢复任务",
+        title: "octo.nav.restoreTask",
         name: "restore-task",
         meta: { icon: "ion:arrow-undo-outline", permission: "read" },
         path: "/sys/restore-task",
         component: "/sys/restore-task/index.vue"
       },
       {
-        title: "审计日志",
+        title: "octo.nav.audit",
         name: "audit",
         meta: { icon: "ion:list-outline", permission: "read" },
         path: "/sys/audit",

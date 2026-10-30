@@ -3,11 +3,11 @@ import Error404 from "/src/views/framework/error/404.vue";
 const errorPage = [{ path: "/:pathMatch(.*)*", name: "not-found", component: Error404 }];
 export const outsideResource = [
   {
-    title: "Landing",
+    title: "octo.nav.landing",
     name: "landing",
     path: "/",
     component: "/framework/landing/index.vue",
-    meta: { title: "OctoBack - 远程备份管理" }
+    meta: { title: "octo.nav.landing" }
   },
   {
     title: "outside",
@@ -17,7 +17,7 @@ export const outsideResource = [
     children: [
       {
         meta: {
-          title: "登录"
+          title: "octo.nav.login"
         },
         name: "login",
         path: "/login",
@@ -25,7 +25,7 @@ export const outsideResource = [
       },
       {
         meta: {
-          title: "注册"
+          title: "octo.nav.register"
         },
         name: "register",
         path: "/register",

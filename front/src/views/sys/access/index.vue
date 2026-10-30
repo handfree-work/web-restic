@@ -1,5 +1,5 @@
 <template>
-  <PluginCrud plugin-type="access" title="授权配置" description="集中管理主机、云厂商和对象存储的连接授权。" />
+  <PluginCrud plugin-type="access" :title="t('octo.plugin.accessTitle')" :description="t('octo.plugin.accessDescription')" />
 </template>
 
 <script setup lang="ts">
@@ -8,4 +8,6 @@ defineOptions({
 });
 
 import PluginCrud from "/@/views/sys/plugin/index.vue";
+import { useI18n } from "/@/locales";
+const { t } = useI18n();
 </script>

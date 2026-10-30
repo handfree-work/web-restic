@@ -1,5 +1,5 @@
 <template>
-  <PluginCrud plugin-type="repository" title="存储仓库" description="配置 Restic 使用的 SFTP 和阿里云 OSS 仓库。" />
+  <PluginCrud plugin-type="repository" :title="t('octo.plugin.repositoryTitle')" :description="t('octo.plugin.repositoryDescription')" />
 </template>
 
 <script setup lang="ts">
@@ -8,4 +8,6 @@ defineOptions({
 });
 
 import PluginCrud from "/@/views/sys/plugin/index.vue";
+import { useI18n } from "/@/locales";
+const { t } = useI18n();
 </script>

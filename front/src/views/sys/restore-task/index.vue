@@ -1,8 +1,10 @@
 <template>
   <fs-page class="restore-task-page">
-    <template #header
-      ><div class="title">恢复任务 <span class="sub">查看恢复进度、结果与执行日志</span></div></template
-    >
+    <template #header>
+      <div class="title">
+        {{ t("octo.restoreTask.title") }} <span class="sub">{{ t("octo.restoreTask.subtitle") }}</span>
+      </div>
+    </template>
     <fs-crud ref="crudRef" v-bind="crudBinding" />
   </fs-page>
 </template>
@@ -10,6 +12,8 @@
 import { onMounted } from "vue";
 import { useFs } from "@fast-crud/fast-crud";
 import createCrudOptions from "./crud";
+import { useI18n } from "/@/locales";
+const { t } = useI18n();
 const { crudBinding, crudRef, crudExpose } = useFs({ createCrudOptions });
 onMounted(() => crudExpose.doRefresh());
 defineOptions({ name: "RestoreTask" });

@@ -8,25 +8,24 @@
         <Database v-if="data.kind === 'repository'" />
         <span>{{ data.title }}</span>
       </div>
-      <button v-if="data.kind === 'repository' && !data.editMode" type="button" class="flow-card-detail" title="查看仓库详情" @click.stop="data.onDetail?.()">
+      <button v-if="data.kind === 'repository' && !data.editMode" type="button" class="flow-card-detail" :title="t('octo.plan.repositoryDetails')" @click.stop="data.onDetail?.()">
         <ExternalLink :size="13" />
       </button>
       <div v-if="data.editMode" class="flow-card-actions">
-        <button type="button" title="编辑" @click.stop="data.onEdit?.()"><Pencil :size="12" /></button>
-        <button type="button" title="删除" @click.stop="data.onDelete?.()"><Trash2 :size="12" /></button>
+        <button type="button" :title="t('octo.plan.editRepository')" @click.stop="data.onEdit?.()"><Pencil :size="12" /></button>
+        <button type="button" :title="t('octo.plan.deleteRepository')" @click.stop="data.onDelete?.()"><Trash2 :size="12" /></button>
       </div>
       <span
         v-if="data.kind === 'plan' && !data.editMode"
         class="flow-card-status"
-        :class="{ 'is-running': data.status?.includes('备份中') || data.status?.includes('排队'), 'is-success': data.status === '运行成功', 'is-failed': data.status === '运行失败' }"
-      >
+        :class="{ 'is-running': data.status?.includes(t('octo.plan.queued')) || data.status?.includes(t('octo.plan.statuses.running')), 'is-success': data.status === t('octo.plan.runSuccess'), 'is-failed': data.status === t('octo.plan.runFailed') }">
         {{ data.status }}
       </span>
     </div>
 
     <div class="flow-card-row flow-card-info-row mt-1">
       <div class="flow-card-meta" :title="data.cron">{{ data.meta }}</div>
-      <button v-if="data.kind === 'plan'" type="button" class="flow-card-run" title="立即执行" @click.stop="data.onRun?.()">
+      <button v-if="data.kind === 'plan'" type="button" class="flow-card-run" :title="t('octo.plan.runNow')" @click.stop="data.onRun?.()">
         <Play :size="12" />
       </button>
     </div>
@@ -47,6 +46,8 @@ defineOptions({
 import { Handle, Position } from "@vue-flow/core";
 import { CalendarClock, Database, ExternalLink, Folder, Pencil, Trash2 } from "lucide-vue-next";
 import { Play } from "lucide-vue-next";
+import { useI18n } from "/@/locales";
+const { t } = useI18n();
 defineProps<{
   data: {
     title: string;

@@ -3,6 +3,7 @@ import { Modal } from "ant-design-vue";
 import { h } from "vue";
 import { getBackupPlanList } from "../api";
 import { getBackupRunLog, getBackupRunPage, type BackupTask, type BackupRunLogDetail } from "../api";
+import { useI18n } from "/@/locales";
 
 function formatSummaryDate(value: string) {
   const date = new Date(value);
@@ -12,21 +13,6 @@ function formatSummaryDate(value: string) {
   const pad = (part: number) => String(part).padStart(2, "0");
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
 }
-
-const summaryLabels: Record<string, string> = {
-  backup_start: "开始时间",
-  backup_end: "结束时间",
-  snapshot_id: "快照 Id",
-  total_files_processed: "处理文件",
-  total_bytes_processed: "处理字节",
-  total_duration: "耗时（秒）",
-  files_new: "新增文件",
-  files_changed: "变更文件",
-  files_unmodified: "未变更文件",
-  dirs_new: "新增目录",
-  dirs_changed: "变更目录",
-  dirs_unmodified: "未变更目录"
-};
 
 function formatSummaryValue(key: string, value: unknown) {
   let renderedValue = String(value);
@@ -39,42 +25,33 @@ function formatSummaryValue(key: string, value: unknown) {
   return renderedValue;
 }
 
-function formatSummaryLabel(key: string) {
-  return summaryLabels[key] || key;
+function formatSummaryLabel(key: string, t: ReturnType<typeof useI18n>["t"]) {
+  const labels: Record<string, string> = {};
+  ["backup_start", "backup_end", "snapshot_id", "total_files_processed", "total_bytes_processed", "total_duration", "files_new", "files_changed", "files_unmodified", "dirs_new", "dirs_changed", "dirs_unmodified"].forEach((labelKey) => {
+    labels[labelKey] = t(`octo.planRuns.summaryLabels.${labelKey}`);
+  });
+  return labels[key] || key;
 }
 
 function getSummaryEntries(summary: Record<string, unknown>) {
-  const preferredKeys = [
-    "backup_start",
-    "backup_end",
-    "snapshot_id",
-    "total_files_processed",
-    "total_bytes_processed",
-    "total_duration",
-    "files_new",
-    "files_changed",
-    "files_unmodified",
-    "dirs_new",
-    "dirs_changed",
-    "dirs_unmodified"
-  ];
+  const preferredKeys = ["backup_start", "backup_end", "snapshot_id", "total_files_processed", "total_bytes_processed", "total_duration", "files_new", "files_changed", "files_unmodified", "dirs_new", "dirs_changed", "dirs_unmodified"];
   const entries = Object.entries(summary);
   const preferredEntries = preferredKeys.filter((key) => Object.prototype.hasOwnProperty.call(summary, key)).map((key) => [key, summary[key]] as [string, unknown]);
   const preferredSet = new Set(preferredKeys);
   return preferredEntries.concat(entries.filter(([key]) => !preferredSet.has(key)));
 }
 
-function renderSummary(summary: Record<string, unknown>) {
+function renderSummary(summary: Record<string, unknown>, t: ReturnType<typeof useI18n>["t"]) {
   const entries = getSummaryEntries(summary);
   if (entries.length === 0) {
-    return h("span", { class: "backup-log-summary-empty" }, "暂无 summary");
+    return h("span", { class: "backup-log-summary-empty" }, t("octo.planRuns.noSummary"));
   }
   return h(
     "div",
     { class: "backup-log-summary-grid" },
     entries.map(([key, value]) =>
       h("div", { key, class: ["backup-log-summary-item", key === "snapshot_id" && "backup-log-summary-snapshot"] }, [
-        h("span", { class: "backup-log-summary-key" }, formatSummaryLabel(key)),
+        h("span", { class: "backup-log-summary-key" }, formatSummaryLabel(key, t)),
         h("span", { class: "backup-log-summary-value" }, formatSummaryValue(key, value))
       ])
     )
@@ -86,15 +63,12 @@ function renderLogContent(logs: Array<{ id: number; level: string; message: stri
     const level = log.level || "INFO";
     const timestamp = new Date(log.createdAt).toLocaleString("zh-CN", { hour12: false });
     const message = log.message;
-    return h("div", { key: log.id, class: `backup-log-line backup-log-level-${level.toLowerCase()}` }, [
-      h("span", { class: "backup-log-time" }, timestamp),
-      h("span", { class: "backup-log-level" }, level),
-      h("span", { class: "backup-log-message" }, message)
-    ]);
+    return h("div", { key: log.id, class: `backup-log-line backup-log-level-${level.toLowerCase()}` }, [h("span", { class: "backup-log-time" }, timestamp), h("span", { class: "backup-log-level" }, level), h("span", { class: "backup-log-message" }, message)]);
   });
 }
 
 export default function (): CreateCrudOptionsRet<BackupTask> {
+  const { t } = useI18n();
   const openRepository = (row: BackupTask) => {
     if (row.repositoryId) {
       window.location.hash = `#/sys/repository/${row.repositoryId}`;
@@ -107,28 +81,28 @@ export default function (): CreateCrudOptionsRet<BackupTask> {
     const response = await loadLogDetail(row);
     const summary = response.summary || {};
     Modal.info({
-      title: `备份 Summary - ${row.planName || `运行记录 ${row.id}`}`,
+      title: t("octo.planRuns.summaryTitle", { name: row.planName || t("octo.planRuns.runTitle", { id: row.id }) }),
       width: 820,
       wrapClassName: "backup-log-modal",
-      content: () => h("div", { class: "backup-log-summary-dialog" }, [h("div", { class: "backup-log-summary-title" }, "Restic Summary"), renderSummary(summary)])
+      content: () => h("div", { class: "backup-log-summary-dialog" }, [h("div", { class: "backup-log-summary-title" }, t("octo.planRuns.resticSummary")), renderSummary(summary, t)])
     });
   };
   const openResticLog = async (row: BackupTask) => {
     const response = await loadLogDetail(row);
     const logs = response.logs || [];
     Modal.info({
-      title: `执行日志 - ${row.planName || `运行记录 ${row.id}`}`,
+      title: t("octo.planRuns.executionLog", { name: row.planName || t("octo.planRuns.runTitle", { id: row.id }) }),
       width: 980,
       wrapClassName: "backup-log-modal",
-      content: () => h("div", { class: "backup-log-modal-content" }, [h("div", { class: "backup-log-terminal" }, logs.length ? renderLogContent(logs) : "暂无备份执行日志")])
+      content: () => h("div", { class: "backup-log-modal-content" }, [h("div", { class: "backup-log-terminal" }, logs.length ? renderLogContent(logs) : t("octo.planRuns.noLogs"))])
     });
   };
   const statusDict = dict({
     data: [
-      { value: "queued", label: "排队中", color: "default" },
-      { value: "running", label: "执行中", color: "processing" },
-      { value: "success", label: "成功", color: "success" },
-      { value: "failed", label: "失败", color: "error" }
+      { value: "queued", label: t("octo.planRuns.statuses.queued"), color: "default" },
+      { value: "running", label: t("octo.planRuns.statuses.running"), color: "processing" },
+      { value: "success", label: t("octo.planRuns.statuses.success"), color: "success" },
+      { value: "failed", label: t("octo.planRuns.statuses.failed"), color: "error" }
     ]
   });
   return {
@@ -153,7 +127,7 @@ export default function (): CreateCrudOptionsRet<BackupTask> {
           repository: {
             show: true,
             text: "",
-            title: "查看备份仓库文件",
+            title: t("octo.planRuns.repositoryFiles"),
             type: "link",
             icon: "ion:folder-open-outline",
             click: ({ row }: { row: BackupTask }) => openRepository(row)
@@ -161,7 +135,7 @@ export default function (): CreateCrudOptionsRet<BackupTask> {
           summary: {
             show: true,
             text: "",
-            title: "查看备份 Summary",
+            title: t("octo.planRuns.viewSummary"),
             type: "link",
             icon: "ion:stats-chart-outline",
             click: ({ row }: { row: BackupTask }) => openSummary(row)
@@ -169,7 +143,7 @@ export default function (): CreateCrudOptionsRet<BackupTask> {
           log: {
             show: true,
             text: "",
-            title: "查看 Restic 日志",
+            title: t("octo.planRuns.resticLogs"),
             type: "link",
             icon: "ion:document-text-outline",
             click: ({ row }: { row: BackupTask }) => openResticLog(row)
@@ -179,7 +153,7 @@ export default function (): CreateCrudOptionsRet<BackupTask> {
       columns: {
         id: { title: "Id", type: "text", column: { width: 70 } },
         planId: {
-          title: "备份计划",
+          title: t("octo.planRuns.plan"),
           type: "dict-select",
           search: { show: true },
           dict: dict({
@@ -189,11 +163,11 @@ export default function (): CreateCrudOptionsRet<BackupTask> {
           }),
           column: { show: false }
         },
-        planName: { title: "备份计划", type: "text", column: { width: 150 } },
-        progress: { title: "进度", type: "number", column: { width: 150, component: { name: "a-progress", vModel: "percent", size: "small" } } },
-        stage: { title: "阶段", type: "text", column: { width: 100 } },
+        planName: { title: t("octo.planRuns.plan"), type: "text", column: { width: 150 } },
+        progress: { title: t("octo.planRuns.progress"), type: "number", column: { width: 150, component: { name: "a-progress", vModel: "percent", size: "small" } } },
+        stage: { title: t("octo.planRuns.stage"), type: "text", column: { width: 100 } },
         status: {
-          title: "状态",
+          title: t("octo.planRuns.status"),
           type: "dict-select",
           search: { show: true },
           dict: statusDict,
@@ -213,10 +187,10 @@ export default function (): CreateCrudOptionsRet<BackupTask> {
             }
           }
         },
-        startedAt: { title: "开始时间", type: "datetime", column: { width: 155 } },
-        finishedAt: { title: "结束时间", type: "datetime", column: { width: 155 } },
+        startedAt: { title: t("octo.planRuns.startedAt"), type: "datetime", column: { width: 155 } },
+        finishedAt: { title: t("octo.planRuns.finishedAt"), type: "datetime", column: { width: 155 } },
         error: {
-          title: "错误信息",
+          title: t("octo.planRuns.error"),
           type: "text",
           column: {
             show: false

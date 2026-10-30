@@ -1,5 +1,4 @@
 import { defineStore } from "pinia";
-import { store } from "../index";
 import router from "../../router";
 // @ts-ignore
 import { LocalStorage } from "/src/utils/util.storage";
@@ -91,7 +90,7 @@ export const useUserStore = defineStore({
         title: t("app.login.logoutTip"),
         content: t("app.login.logoutMessage"),
         onOk: async () => {
-          await this.logout(true);
+          this.logout(true);
         }
       });
     }

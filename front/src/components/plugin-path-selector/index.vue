@@ -1,14 +1,13 @@
 <template>
   <div class="plugin-path-selector component-plugin-path-selector">
     <div v-if="multiple" class="plugin-path-selector__actions">
-      <a-button :disabled="!instanceId" @click="openPicker">选择目录</a-button>
-      <span v-if="!instanceId" class="plugin-path-selector__hint">保存来源后可浏览 SSH 目录</span>
+      <a-button :disabled="disabled" @click="openPicker">选择目录</a-button>
     </div>
     <a-input-group v-else compact class="plugin-path-selector__single-input">
-      <a-input :value="formatPathInput(modelValue)" :placeholder="placeholder" @update:value="onInput" />
-      <a-button :disabled="!instanceId" @click="openPicker">选择目录</a-button>
+      <a-input :value="formatPathInput(modelValue)" :placeholder="placeholder" :disabled="disabled" @update:value="onInput" />
+      <a-button :disabled="disabled" @click="openPicker">选择目录</a-button>
     </a-input-group>
-    <a-textarea v-if="multiple" :value="formatPathInput(modelValue)" :placeholder="placeholder" :auto-size="{ minRows: 3, maxRows: 8 }" @update:value="onInput" />
+    <a-textarea v-if="multiple" :value="formatPathInput(modelValue)" :placeholder="placeholder" :disabled="disabled" :auto-size="{ minRows: 3, maxRows: 8 }" @update:value="onInput" />
     <a-modal v-model:open="pickerOpen" destroy-on-close wrap-class-name="plugin-path-selector__modal" :title="modalTitle" :confirm-loading="loading" @ok="confirmSelection">
       <a-alert v-if="errorMessage" type="error" :message="errorMessage" show-icon />
       <div v-if="multiple && selectedPaths.length" class="plugin-path-selector__selected">
@@ -38,21 +37,26 @@
   </div>
 </template>
 
-<script setup lang="ts">
+<script setup lang="tsx">
 defineOptions({
   name: "PluginPathSelector"
 });
 
-import { computed, ref } from "vue";
+import { computed, inject, ref } from "vue";
 import { executePluginInstanceAction } from "/src/views/sys/plugin/plugin-api";
 import { findPathNode, formatPathInput, getConfirmedPathSelection, getDirectoryRequestPath, normalizePathNodes, parsePathInput, updatePathNodeChildren, updatePathNodeCounts, type PluginPathNode } from "./helpers";
 
-const props = withDefaults(defineProps<{ modelValue?: string | string[]; multiple?: boolean; placeholder?: string; modalTitle?: string; instanceId?: string | number; action?: string; accessId?: string | number }>(), {
-  multiple: true,
-  placeholder: "选择目录或粘贴路径，每行一个",
-  modalTitle: "选择备份目录",
-  action: "onListPaths"
-});
+const props = withDefaults(
+  defineProps<{ modelValue?: string | string[]; multiple?: boolean; placeholder?: string; modalTitle?: string; disabled?: boolean; action?: string; pluginName?: string; pluginType?: string }>(),
+  {
+    multiple: true,
+    placeholder: "选择目录或粘贴路径，每行一个",
+    modalTitle: "选择备份目录",
+    action: "onListPaths"
+  }
+);
+const getScope = inject<() => { form?: Record<string, any> }>("get:scope");
+const form = computed(() => getScope?.()?.form);
 const emit = defineEmits<{
   (event: "update:modelValue", value: string[]): void;
   (event: "path-status", value: boolean | undefined): void;
@@ -76,7 +80,7 @@ function onInput(value: string) {
   emit("update:modelValue", props.multiple ? paths : paths.slice(0, 1));
 }
 async function openPicker() {
-  if (!props.instanceId) return;
+  if (props.disabled || !form.value) return;
   pickerOpen.value = true;
   loading.value = true;
   errorMessage.value = "";
@@ -98,7 +102,17 @@ async function openPicker() {
   }
 }
 async function loadPaths(path: string) {
-  return executePluginInstanceAction(props.instanceId!, props.action, { accessId: props.accessId, path: getDirectoryRequestPath(path, undefined) });
+  const currentForm = form.value;
+  if (!currentForm) {
+    throw new Error("插件表单尚未加载");
+  }
+  return executePluginInstanceAction({
+    form: currentForm,
+    params: { path: getDirectoryRequestPath(path, undefined) },
+    pluginName: props.pluginName || String(currentForm.pluginName || ""),
+    pluginType: props.pluginType || String(currentForm.pluginType || ""),
+    actionName: props.action
+  });
 }
 async function loadData(node: PluginPathNode & { children?: PluginPathNode[] }) {
   if (node.children) {
@@ -159,10 +173,6 @@ function hasNodeCounts(node: PluginPathNode) {
     .ant-input {
       flex: 1;
     }
-  }
-  .plugin-path-selector__hint {
-    color: #8c8c8c;
-    font-size: 12px;
   }
   .plugin-path-selector__selected {
     display: flex;

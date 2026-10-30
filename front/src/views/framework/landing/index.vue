@@ -3,20 +3,29 @@
     <nav class="landing-nav">
       <div class="nav-inner">
         <div class="brand"><img :src="envRef.LOGO_PATH" alt="OctoBack" /><span>OctoBack</span></div>
-        <div class="nav-actions"><a href="#features">核心能力</a><router-link class="btn btn-outline" to="/login">登录</router-link><router-link class="btn btn-primary" to="/register">开始使用</router-link></div>
+        <div class="nav-actions">
+          <a href="#features">{{ t("octo.landing.featuresLink") }}</a
+          ><router-link class="btn btn-outline" to="/login">{{ t("octo.landing.login") }}</router-link
+          ><router-link class="btn btn-primary" to="/register">{{ t("octo.landing.getStarted") }}</router-link>
+        </div>
       </div>
     </nav>
     <main>
       <section class="hero">
         <div class="hero-content">
           <div class="eyebrow">OPEN SOURCE · SELF HOSTED</div>
-          <h1>让备份真正成为<br /><strong>可以依赖的基础设施</strong></h1>
-          <p>OctoBack 是一个基于 Restic 的远程备份管理系统。用一个清晰、轻量的控制台，管理仓库、主机、任务和恢复。</p>
+          <h1>
+            {{ t("octo.landing.headline") }}<br /><strong>{{ t("octo.landing.headlineHighlight") }}</strong>
+          </h1>
+          <p>{{ t("octo.landing.intro") }}</p>
           <div class="hero-actions">
-            <router-link class="btn btn-large btn-primary" to="/login">进入控制台</router-link><a class="btn btn-large btn-quiet" href="#features">了解能力 <span>↓</span></a>
+            <router-link class="btn btn-large btn-primary" to="/login">{{ t("octo.landing.console") }}</router-link
+            ><a class="btn btn-large btn-quiet" href="#features">{{ t("octo.landing.learn") }} <span>↓</span></a>
           </div>
           <div class="trust-row">
-            <span><b>✓</b> 数据自托管</span><span><b>✓</b> 支持多种仓库</span><span><b>✓</b> 基于 Restic</span>
+            <span><b>✓</b> {{ t("octo.landing.selfHosted") }}</span
+            ><span><b>✓</b> {{ t("octo.landing.manyRepositories") }}</span
+            ><span><b>✓</b> {{ t("octo.landing.poweredByRestic") }}</span>
           </div>
         </div>
         <div class="hero-visual">
@@ -24,17 +33,22 @@
           <div class="backup-panel">
             <div class="panel-top"><span class="panel-dot"></span><span>BACKUP OVERVIEW</span><span class="panel-live">LIVE</span></div>
             <div class="panel-number">99.9<small>%</small></div>
-            <div class="panel-caption">最近 30 天备份成功率</div>
+            <div class="panel-caption">{{ t("octo.landing.successRate") }}</div>
             <div class="panel-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            <div class="panel-footer"><span>12 个快照</span><span class="green">运行正常</span></div>
+            <div class="panel-footer">
+              <span>{{ t("octo.landing.snapshotCount") }}</span
+              ><span class="green">{{ t("octo.landing.healthy") }}</span>
+            </div>
           </div>
         </div>
       </section>
       <section id="features" class="features">
         <div class="section-heading">
           <div class="eyebrow">BUILT FOR RECOVERY</div>
-          <h2>从备份到恢复，<span>一处管理</span></h2>
-          <p>把重复、分散的备份工作收拢起来，让团队专注于真正重要的数据。</p>
+          <h2>
+            {{ t("octo.landing.sectionTitle") }}<span>{{ t("octo.landing.sectionHighlight") }}</span>
+          </h2>
+          <p>{{ t("octo.landing.sectionDescription") }}</p>
         </div>
         <div class="feature-grid">
           <article v-for="feature in features" :key="feature.title">
@@ -46,22 +60,24 @@
       </section>
     </main>
     <footer>
-      <span>OctoBack</span><span>远程备份管理 · {{ envRef.COPYRIGHT }}</span>
+      <span>OctoBack</span><span>{{ t("octo.landing.footer") }} · {{ envRef.COPYRIGHT }}</span>
     </footer>
   </div>
 </template>
 <script lang="ts" setup>
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { env } from "/@/utils/util.env";
+import { useI18n } from "/@/locales";
 const envRef = ref(env);
-const features = [
-  { title: "统一管理仓库", description: "Local、SFTP、S3 和 MinIO 仓库集中配置，密码只写入不回显。", icon: "lucide:database" },
-  { title: "可追踪的备份任务", description: "按主机和计划组织任务，快速掌握每一次备份的执行状态。", icon: "lucide:calendar-check" },
-  { title: "可靠的数据恢复", description: "从快照中找回需要的数据，恢复路径清晰，操作简单。", icon: "lucide:rotate-ccw" },
-  { title: "轻量自托管", description: "Go、SQLite 和 Docker Compose，部署在自己的环境中。", icon: "lucide:server" },
-  { title: "权限与审计", description: "按角色控制访问范围，让备份管理更符合团队协作。", icon: "lucide:shield-check" },
-  { title: "基于 Restic", description: "沿用成熟的去重、加密和快照能力，避免重复造轮子。", icon: "lucide:box" }
-];
+const { t } = useI18n();
+const features = computed(() => [
+  { title: t("octo.landing.features.repositories.title"), description: t("octo.landing.features.repositories.description"), icon: "lucide:database" },
+  { title: t("octo.landing.features.plans.title"), description: t("octo.landing.features.plans.description"), icon: "lucide:calendar-check" },
+  { title: t("octo.landing.features.restore.title"), description: t("octo.landing.features.restore.description"), icon: "lucide:rotate-ccw" },
+  { title: t("octo.landing.features.selfHosted.title"), description: t("octo.landing.features.selfHosted.description"), icon: "lucide:server" },
+  { title: t("octo.landing.features.permissions.title"), description: t("octo.landing.features.permissions.description"), icon: "lucide:shield-check" },
+  { title: t("octo.landing.features.restic.title"), description: t("octo.landing.features.restic.description"), icon: "lucide:box" }
+]);
 </script>
 <style lang="less" scoped>
 .landing-page {

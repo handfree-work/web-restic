@@ -1,7 +1,9 @@
 <template>
   <fs-page class="component-plan">
     <template #header>
-      <div class="title">备份计划 <span class="sub">管理数据资源、调度和存储仓库</span></div>
+      <div class="title">
+        {{ t("octo.plan.title") }} <span class="sub">{{ t("octo.plan.subtitle") }}</span>
+      </div>
     </template>
     <fs-crud ref="crudRef" v-bind="crudBinding" />
   </fs-page>
@@ -10,6 +12,8 @@
 import { onMounted } from "vue";
 import { useFs } from "@fast-crud/fast-crud";
 import createCrudOptions from "./crud";
+import { useI18n } from "/@/locales";
+const { t } = useI18n();
 const { crudBinding, crudRef, crudExpose } = useFs({ createCrudOptions });
 function goToFlow() {
   window.location.hash = "#/sys/plan/flow";

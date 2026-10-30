@@ -1,4 +1,5 @@
 export default {
+  sourceCodeLink: "OctoBack 源码",
   required: "必填项",
   no: "否",
   usera: "用户",

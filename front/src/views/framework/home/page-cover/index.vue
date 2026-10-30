@@ -74,20 +74,16 @@ const stats = computed(() => [
   { label: t("octo.home.plans"), value: backupPlanCount.value, note: backupPlanCount.value ? t("octo.home.configured") : t("octo.home.notConfigured"), icon: "lucide:calendar-check", loading: true },
   { label: t("octo.home.snapshots"), value: snapshotCount.value, note: snapshotCount.value ? t("octo.home.restorable") : t("octo.home.noSnapshots"), icon: "lucide:history", loading: true }
 ]);
-const quickLinks = [
+const quickLinks = computed(() => [
   { title: t("octo.home.repositories"), description: t("octo.home.repositoryDescription"), icon: "lucide:database", path: "/sys/repository" },
   { title: t("octo.home.about"), description: t("octo.home.aboutDescription"), icon: "lucide:circle-help", path: "/about/index" }
-];
+]);
 function go(path: string) {
   router.push(path);
 }
 
 onMounted(async () => {
-  const [repositories, sources, plans] = await Promise.allSettled([
-    getPluginInstancePage({ pluginType: "repository", limit: 1000 }),
-    getPluginInstancePage({ pluginType: "source", limit: 1 }),
-    getBackupPlanPage({ limit: 1 })
-  ]);
+  const [repositories, sources, plans] = await Promise.allSettled([getPluginInstancePage({ pluginType: "repository", limit: 1000 }), getPluginInstancePage({ pluginType: "source", limit: 1 }), getBackupPlanPage({ limit: 1 })]);
   if (repositories.status === "fulfilled") {
     repositoryCount.value = Number(repositories.value?.total || 0);
     const snapshotResults = await Promise.allSettled((repositories.value?.records || []).map((record: { id: string | number }) => getPluginInstanceSnapshots(record.id)));

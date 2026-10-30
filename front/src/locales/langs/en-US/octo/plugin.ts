@@ -1,0 +1,20 @@
+export default {
+  accessTitle: "Access Configuration",
+  accessDescription: "Manage connection credentials for hosts, cloud providers, and object storage.",
+  repositoryTitle: "Repositories",
+  repositoryDescription: "Configure SFTP and Alibaba Cloud OSS repositories for Restic.",
+  sourceTitle: "Backup Sources",
+  sourceDescription: "Configure directories to back up on SSH hosts.",
+  defaultTitle: "Plugin Management",
+  defaultDescription: "Manage plugin instance configuration.",
+  loadDefinitionFailed: "Failed to load plugin definitions",
+  type: "Plugin Type",
+  accessType: "Access Type",
+  repositoryType: "Storage Type",
+  sourceType: "Source Type",
+  id: "Id",
+  name: "Name",
+  nameRequired: "Please enter a name",
+  typeRequired: "Please select {type}",
+  createdAt: "Created At"
+};

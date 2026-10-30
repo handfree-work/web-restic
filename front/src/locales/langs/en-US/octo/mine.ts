@@ -20,7 +20,7 @@ export default {
       grantSetting: "Grant Settings",
       saveSuccess: "Save Success",
       allowAdminViewCerts: "Allow Admin view and download Certs",
-      allowAdminViewCertsHelper: "Allow admin view and download all certificates",
-    },
-  },
+      allowAdminViewCertsHelper: "Allow admin view and download all certificates"
+    }
+  }
 };

@@ -57,6 +57,7 @@
 - 前端业务 API 文件就近放置在对应功能模块目录（例如用户模块使用 `views/sys/authority/user/api.ts`），不再集中放入全局 API 模块目录。
 - 插件定义 metadata 统一由 Pinia `pluginDefineStore` 缓存并提供 `clear` 和 `reload`；插件实例记录通过 `/api/plugin/instance` API 查询，按 ID 回显使用批量简要接口，不把实例列表放入定义 store。
 - 插件 metadata 字段可使用 `mergeScript` 与 fast-crud `compute` 按 `form.config` 动态生成组件参数；字段联动事件应同步依赖值，并在类型切换时清理失效引用。
+- 插件 `metadata.yaml` 使用标准缩进 YAML 列表和映射，不使用 JSON 风格的行内数组或对象。
 - 登录、注册等认证 API 统一放置在 `views/framework/auth/api.ts`；用户管理模块 API 仅包含用户数据的增删改查。
 - 前端登录、注册及用户密码变更请求在发送前使用 SHA-256 对密码做一次 hash；密码为空时不发送密码字段，表示不修改。
 - 用户资源使用单数路径 `/api/user`；业务动作路径固定为 `/create`、`/update`、`/delete?id=`、`/info?id=`、`/list`、`/page`、`/batchDelete`，统一使用 POST。

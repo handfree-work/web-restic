@@ -13,7 +13,7 @@ const dynamicRoutes: RouteRecordRaw[] = mergeRouteModules(dynamicRouteFiles);
 
 export const frameworkResource = [
   {
-    title: "框架",
+    title: "octo.nav.framework",
     name: "root",
     path: "/",
     redirect: "/index",
@@ -25,7 +25,7 @@ export const frameworkResource = [
     },
     children: [
       {
-        title: "首页",
+        title: "octo.nav.home",
         name: "index",
         path: "/index",
         component: "/framework/home/index.vue",

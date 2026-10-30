@@ -1,0 +1,20 @@
+export default {
+  accessTitle: "授权配置",
+  accessDescription: "集中管理主机、云厂商和对象存储的连接授权。",
+  repositoryTitle: "存储仓库",
+  repositoryDescription: "配置 Restic 使用的 SFTP 和阿里云 OSS 仓库。",
+  sourceTitle: "数据资源",
+  sourceDescription: "配置 SSH 主机上需要备份的目录。",
+  defaultTitle: "插件管理",
+  defaultDescription: "管理插件实例配置。",
+  loadDefinitionFailed: "加载插件定义失败",
+  type: "插件类型",
+  accessType: "授权类型",
+  repositoryType: "存储类型",
+  sourceType: "资源类型",
+  id: "Id",
+  name: "名称",
+  nameRequired: "请输入名称",
+  typeRequired: "请选择{type}",
+  createdAt: "创建时间"
+};

@@ -1,0 +1,1 @@
+go run github.com/fzipp/gocyclo/cmd/gocyclo@latest -over 10 .

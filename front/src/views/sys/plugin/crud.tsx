@@ -1,6 +1,7 @@
 import { AddReq, compute, CreateCrudOptionsProps, CreateCrudOptionsRet, DelReq, dict, EditReq } from "@fast-crud/fast-crud";
 import { usePluginDefineStore } from "/src/store/modules/plugin-define";
 import { createPluginInstance, deletePluginInstance, getPluginInstanceInfo, getPluginInstancePage, type PluginField, type PluginInstance, type PluginMetadata, updatePluginInstance } from "./plugin-api";
+import { useI18n } from "/@/locales";
 
 export type PluginCrudContext = { pluginType: string; pluginName?: string; metadata: PluginMetadata[] };
 
@@ -28,24 +29,25 @@ function getComponent(field: PluginField): Record<string, unknown> {
 }
 
 export default function ({ context, crudExpose }: CreateCrudOptionsProps<PluginInstance, PluginCrudContext>): CreateCrudOptionsRet<PluginInstance> {
+  const { t } = useI18n();
   const { metadata, pluginType } = context;
-  let pluginTypeTitle = "插件类型";
+  let pluginTypeTitle = t("octo.plugin.type");
   if (pluginType === "access") {
-    pluginTypeTitle = "授权类型";
+    pluginTypeTitle = t("octo.plugin.accessType");
   }
   if (pluginType === "repository") {
-    pluginTypeTitle = "存储类型";
+    pluginTypeTitle = t("octo.plugin.repositoryType");
   }
   if (pluginType === "source") {
-    pluginTypeTitle = "资源类型";
+    pluginTypeTitle = t("octo.plugin.sourceType");
   }
   const pluginDefineStore = usePluginDefineStore();
   const dynamicFieldKeys = new Set<string>();
   const goRepository = (row: PluginInstance) => (window.location.hash = `#/sys/repository/${row.id}`);
   const columns: Record<string, any> = {
-    id: { title: "Id", type: "text", form: { show: false }, column: { width: 80 } },
+    id: { title: t("octo.plugin.id"), type: "text", form: { show: false }, column: { width: 80 } },
     name: {
-      title: "名称",
+      title: t("octo.plugin.name"),
       type: "text",
       order: -11,
       search: { show: true },
@@ -63,7 +65,7 @@ export default function ({ context, crudExpose }: CreateCrudOptionsProps<PluginI
           return <span>{row.name}</span>;
         }
       },
-      form: { order: -11, rules: [{ required: true, message: "请输入名称" }] }
+      form: { order: -11, rules: [{ required: true, message: t("octo.plugin.nameRequired") }] }
     },
     pluginName: {
       title: pluginTypeTitle,
@@ -79,7 +81,7 @@ export default function ({ context, crudExpose }: CreateCrudOptionsProps<PluginI
       editForm: { component: { disabled: true } },
       form: {
         order: -10,
-        rules: [{ required: true, message: `请选择${pluginTypeTitle}` }],
+        rules: [{ required: true, message: t("octo.plugin.typeRequired", { type: pluginTypeTitle }) }],
         component: {
           showSearch: true,
           on: {
@@ -97,7 +99,7 @@ export default function ({ context, crudExpose }: CreateCrudOptionsProps<PluginI
         }
       }
     },
-    createdAt: { title: "创建时间", type: "datetime", form: { show: false } }
+    createdAt: { title: t("octo.plugin.createdAt"), type: "datetime", form: { show: false } }
   };
 
   function buildDynamicFields(pluginName: string, form: Record<string, any>, mode: string) {
@@ -113,8 +115,7 @@ export default function ({ context, crudExpose }: CreateCrudOptionsProps<PluginI
     }
     (define.fields || []).forEach((field, index) => {
       const component = getComponent(field);
-      const isActionComponent = component.name === "plugin-test-button";
-      const key = isActionComponent ? "__pluginField_" + field.key : "config." + field.key;
+      const key = "config." + field.key;
       const fieldColumn: Record<string, any> = {
         title: field.title,
         type: field.type || "text",
@@ -124,12 +125,6 @@ export default function ({ context, crudExpose }: CreateCrudOptionsProps<PluginI
         component,
         form: field.helper ? { helper: field.helper } : undefined
       };
-      if (isActionComponent) {
-        fieldColumn.form = { show: true };
-      }
-      if (field.options?.length && component.name === "a-select") {
-        fieldColumn.form.component = { ...component, options: field.options };
-      }
       formColumns[key] = fieldColumn;
       dynamicFieldKeys.add(key);
     });

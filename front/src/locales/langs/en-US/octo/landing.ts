@@ -1,0 +1,30 @@
+export default {
+  featuresLink: "Features",
+  login: "Log In",
+  getStarted: "Get Started",
+  headline: "Make Backup a",
+  headlineHighlight: "Reliable Part of Your Infrastructure",
+  intro: "OctoBack is a Restic-based remote backup manager. Use a clear, lightweight console to manage repositories, hosts, plans, and restores.",
+  console: "Open Console",
+  learn: "Explore Features",
+  selfHosted: "Self-hosted Data",
+  manyRepositories: "Multiple Repositories",
+  poweredByRestic: "Powered by Restic",
+  overview: "BACKUP OVERVIEW",
+  live: "LIVE",
+  successRate: "Backup Success Rate, Last 30 Days",
+  snapshotCount: "12 snapshots",
+  healthy: "Healthy",
+  sectionTitle: "Backup and recovery,",
+  sectionHighlight: "managed in one place",
+  sectionDescription: "Bring scattered, repetitive backup work together so your team can focus on the data that matters.",
+  footer: "Remote Backup Management",
+  features: {
+    repositories: { title: "Unified Repository Management", description: "Configure Local, SFTP, S3, and MinIO repositories centrally. Passwords are write-only." },
+    plans: { title: "Traceable Backup Plans", description: "Organize jobs by host and plan, and quickly check each run's status." },
+    restore: { title: "Reliable Data Recovery", description: "Recover selected data from snapshots with clear paths and simple steps." },
+    selfHosted: { title: "Lightweight Self-hosting", description: "Deploy in your own environment with Go, SQLite, and Docker Compose." },
+    permissions: { title: "Permissions and Auditing", description: "Control access by role to support team backup operations." },
+    restic: { title: "Built on Restic", description: "Use proven deduplication, encryption, and snapshots instead of rebuilding them." }
+  }
+};

@@ -17,16 +17,17 @@ defineOptions({
   name: "BackupPlugin"
 });
 
-import { nextTick, onMounted, ref } from "vue";
+import { computed, nextTick, onMounted, ref } from "vue";
 import { useFsAsync, useFsRef } from "@fast-crud/fast-crud";
 import createCrudOptions from "./crud";
 import type { PluginMetadata } from "./plugin-api";
 import { usePluginDefineStore } from "/src/store/modules/plugin-define";
+import { useI18n } from "/@/locales";
+const { t } = useI18n();
 
-const props = withDefaults(defineProps<{ pluginType: string; title?: string; description?: string }>(), {
-  title: "插件管理",
-  description: "管理插件实例配置。"
-});
+const props = defineProps<{ pluginType: string; title?: string; description?: string }>();
+const title = computed(() => props.title || t("octo.plugin.defaultTitle"));
+const description = computed(() => props.description || t("octo.plugin.defaultDescription"));
 const metadata = ref<PluginMetadata[]>([]);
 const loading = ref(true);
 const errorMessage = ref("");
@@ -53,7 +54,7 @@ onMounted(async () => {
     exposedCrud.value = crudExpose;
     await crudExpose.doRefresh();
   } catch (error: any) {
-    errorMessage.value = error?.message || "加载插件定义失败";
+    errorMessage.value = error?.message || t("octo.plugin.loadDefinitionFailed");
   } finally {
     loading.value = false;
   }

@@ -40,15 +40,14 @@ func (e *SshSource) ExecuteAction(ctx context.Context, action string, params map
 
 // onListPaths 根据完整插件表单读取 SSH 主机目录。
 // 目录遍历接入 SSH 执行器后，只需替换此方法，action 分发和表单参数保持不变。
-func (e *SshSource) onListPaths(ctx context.Context, form map[string]any) (any, error) {
+func (e *SshSource) onListPaths(ctx context.Context, params map[string]any) (any, error) {
 	if e.AccessId <= 0 {
 		return nil, error_.NewTextError("SSH 授权 Id 不能为空")
 	}
 	if e.PluginContext == nil || e.PluginContext.PluginService == nil {
 		return nil, error_.NewTextError("插件上下文未绑定服务")
 	}
-	accessId := form["accessId"]
-	access, err := e.PluginContext.PluginService.ResolveAccess(accessId)
+	access, err := e.PluginContext.PluginService.ResolveAccess(e.AccessId)
 	if err != nil {
 		return nil, error_.NewWrapError("加载 SSH 授权配置失败", err)
 	}
@@ -66,5 +65,5 @@ func (e *SshSource) onListPaths(ctx context.Context, form map[string]any) (any, 
 		return nil, error_.NewWrapError("创建 SSH 授权插件实例失败", err)
 	}
 	client := instance.(*sshaccess.SshAccess)
-	return client.ExecuteAction(ctx, "onListPaths", form)
+	return client.ExecuteAction(ctx, "onListPaths", params)
 }

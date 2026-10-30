@@ -21,7 +21,7 @@ export default {
       grantSetting: "授权委托设置",
       saveSuccess: "保存成功",
       allowAdminViewCerts: "授权管理员查看和下载证书",
-      allowAdminViewCertsHelper: "允许管理员查看和下载我的所有证书",
-    },
-  },
+      allowAdminViewCertsHelper: "允许管理员查看和下载我的所有证书"
+    }
+  }
 };

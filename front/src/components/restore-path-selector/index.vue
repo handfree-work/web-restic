@@ -1,16 +1,6 @@
 <template>
   <div class="restore-path-selector">
-    <PluginPathSelector
-      :model-value="modelValue"
-      :multiple="false"
-      :instance-id="instanceId"
-      :access-id="accessId"
-      :action="action"
-      :modal-title="modalTitle"
-      :placeholder="placeholder"
-      @update:model-value="onTargetPathChange"
-      @path-status="onPathStatus"
-    />
+    <PluginPathSelector :model-value="modelValue" :multiple="false" :disabled="!accessForm" :action="action" :modal-title="modalTitle" :placeholder="placeholder" @update:model-value="onTargetPathChange" @path-status="onPathStatus" />
     <div class="restore-path-selector__preview" aria-live="polite">
       <div class="restore-path-selector__preview-heading">恢复目录预览</div>
       <div v-if="!selectedTargetPath" class="restore-path-selector__empty">请选择恢复目录</div>
@@ -27,8 +17,9 @@
   </div>
 </template>
 
-<script setup lang="ts">
-import { computed } from "vue";
+<script setup lang="tsx">
+import { computed, provide, ref, watch } from "vue";
+import { getPluginInstanceInfo, type PluginInstance } from "/src/views/sys/plugin/plugin-api";
 import { buildRestorePathPreview, normalizeRestorePath } from "./preview";
 
 defineOptions({ name: "RestorePathSelector" });
@@ -37,7 +28,6 @@ const props = withDefaults(
   defineProps<{
     modelValue?: string[];
     sourcePaths?: string[];
-    instanceId?: string | number;
     accessId?: string | number;
     action?: string;
     modalTitle?: string;
@@ -55,6 +45,21 @@ const emit = defineEmits<{
   (event: "update:modelValue", value: string[]): void;
   (event: "path-status", value: boolean | undefined): void;
 }>();
+const accessForm = ref<PluginInstance>();
+watch(
+  () => props.accessId,
+  async (accessId) => {
+    accessForm.value = undefined;
+    if (accessId) {
+      try {
+        accessForm.value = await getPluginInstanceInfo(accessId);
+      } catch {
+        accessForm.value = undefined;
+      }
+    }
+  },
+  { immediate: true }
+);
 const selectedTargetPath = computed(() => props.modelValue[0] || "");
 const previewPaths = computed(() => buildRestorePathPreview(selectedTargetPath.value, props.sourcePaths));
 
@@ -66,6 +71,8 @@ function onTargetPathChange(paths: string[]) {
 function onPathStatus(isEmpty: boolean | undefined) {
   emit("path-status", isEmpty);
 }
+
+provide("get:scope", () => ({ form: accessForm.value }));
 </script>
 
 <style lang="less">

@@ -185,6 +185,45 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/plugin/instance/action": {
+            "post": {
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "插件"
+                ],
+                "summary": "执行插件 action",
+                "parameters": [
+                    {
+                        "description": "插件表单与 action 参数",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/backup.pluginInstanceActionRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
         "/api/plugin/instance/forget-snapshot": {
             "post": {
                 "security": [
@@ -839,6 +878,28 @@ const docTemplate = `{
                 },
                 "total": {
                     "type": "integer"
+                }
+            }
+        },
+        "backup.pluginInstanceActionRequest": {
+            "type": "object",
+            "properties": {
+                "actionName": {
+                    "type": "string"
+                },
+                "form": {
+                    "type": "object",
+                    "additionalProperties": {}
+                },
+                "params": {
+                    "type": "object",
+                    "additionalProperties": {}
+                },
+                "pluginName": {
+                    "type": "string"
+                },
+                "pluginType": {
+                    "type": "string"
                 }
             }
         },

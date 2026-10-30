@@ -9,7 +9,6 @@ export const crudResources = [
       isMenu: false
     },
     children: [
-     
       {
         title: "基本特性",
         name: "basis",
@@ -24,7 +23,7 @@ export const crudResources = [
             name: "FsCrudFirst",
             path: "/crud/basis/first",
             component: "/crud/basis/first/index.vue"
-          },
+          }
         ]
       }
     ]

@@ -1,5 +1,5 @@
 <template>
-  <PluginCrud plugin-type="source" title="数据资源" description="配置 SSH 主机上需要备份的目录。" />
+  <PluginCrud plugin-type="source" :title="t('octo.plugin.sourceTitle')" :description="t('octo.plugin.sourceDescription')" />
 </template>
 
 <script setup lang="ts">
@@ -8,4 +8,6 @@ defineOptions({
 });
 
 import PluginCrud from "/src/views/sys/plugin/index.vue";
+import { useI18n } from "/@/locales";
+const { t } = useI18n();
 </script>

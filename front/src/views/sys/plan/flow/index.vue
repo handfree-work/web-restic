@@ -2,11 +2,11 @@
   <fs-page class="plan-flow-page">
     <template #header>
       <div class="title">
-        备份计划
-        <span class="sub">编排来源、计划与存储仓库之间的数据流</span>
+        {{ t("octo.plan.flowTitle") }}
+        <span class="sub">{{ t("octo.plan.flowSubtitle") }}</span>
       </div>
       <div class="more">
-        <a-button type="primary" class="flow-edit-toggle" @click="editMode = !editMode">{{ editMode ? "完成" : "编辑" }}</a-button>
+        <a-button type="primary" class="flow-edit-toggle" @click="editMode = !editMode">{{ editMode ? t("octo.plan.done") : t("octo.plan.edit") }}</a-button>
       </div>
     </template>
     <div class="canvas-shell">
@@ -17,23 +17,21 @@
       </div>
       <div class="zone-bar">
         <div>
-          <b>来源</b>
-          <a-button v-if="editMode" size="small" type="primary" title="新增来源" @click="openPluginAdd('source')">
+          <b>{{ t("octo.plan.sourceZone") }}</b>
+          <a-button v-if="editMode" size="small" type="primary" :title="t('octo.plan.addSource')" @click="openPluginAdd('source')">
             <Plus :size="14" />
           </a-button>
         </div>
         <div>
-          <b>计划</b>
-          <a-button v-if="editMode" size="small" type="primary" title="新增计划" @click="openPlanAdd"><Plus :size="14" /></a-button>
+          <b>{{ t("octo.plan.planZone") }}</b>
+          <a-button v-if="editMode" size="small" type="primary" :title="t('octo.plan.addPlan')" @click="openPlanAdd"><Plus :size="14" /></a-button>
         </div>
         <div>
-          <b>仓库</b>
-          <a-button v-if="editMode" size="small" type="primary" title="新增仓库" @click="openPluginAdd('repository')"><Plus :size="14" /></a-button>
+          <b>{{ t("octo.plan.repositoryZone") }}</b>
+          <a-button v-if="editMode" size="small" type="primary" :title="t('octo.plan.addRepository')" @click="openPluginAdd('repository')"><Plus :size="14" /></a-button>
         </div>
       </div>
-      <VueFlow v-model:nodes="nodes" v-model:edges="edges" :node-types="nodeTypes" class="flow-canvas">
-        <Background pattern-color="#dbe4f0" :gap="24" /><Controls position="bottom-left" /><MiniMap position="bottom-right" />
-      </VueFlow>
+      <VueFlow v-model:nodes="nodes" v-model:edges="edges" :node-types="nodeTypes" class="flow-canvas"> <Background pattern-color="#dbe4f0" :gap="24" /><Controls position="bottom-left" /><MiniMap position="bottom-right" /> </VueFlow>
     </div>
   </fs-page>
 </template>
@@ -59,6 +57,8 @@ import { Plus } from "lucide-vue-next";
 import createPlanCrudOptions from "../crud";
 import PluginCrud from "../../plugin/index.vue";
 import type { PluginInstance } from "../../plugin/plugin-api";
+import { useI18n } from "/@/locales";
+const { t } = useI18n();
 const plans = ref<BackupPlan[]>([]);
 const sources = ref<PluginInstanceSimple[]>([]);
 const repositories = ref<PluginInstanceSimple[]>([]);
@@ -105,10 +105,10 @@ function removePlan(id: number) {
 async function runPlan(planId: number) {
   const plan = plans.value.find((item) => item.id === planId);
   Modal.confirm({
-    title: "确认执行备份计划",
-    content: `确定要立即执行${plan ? `“${plan.name}”` : "该备份计划"}吗？`,
-    okText: "执行",
-    cancelText: "取消",
+    title: t("octo.plan.confirmRunTitle"),
+    content: t("octo.plan.confirmRunMessage", { plan: plan ? `“${plan.name}”` : t("octo.plan.thisPlan") }),
+    okText: t("octo.plan.run"),
+    cancelText: t("octo.plan.cancel"),
     onOk: async () => {
       const runResult = (await runBackupPlan(planId)) as { logId: number };
       void pollBackupRun(planId, runResult.logId);
@@ -123,7 +123,7 @@ async function pollBackupRun(planId: number, logId: number) {
     makeGraph();
     if (runInfo.status !== "queued" && runInfo.status !== "running") {
       if (runInfo.status === "failed") {
-        Modal.error({ title: "备份失败", content: runInfo.error || runInfo.stage });
+        Modal.error({ title: t("octo.plan.backupFailed"), content: runInfo.error || runInfo.stage });
       }
       await loadFlow();
       delete runStates.value[planId];
@@ -149,15 +149,15 @@ function makeGraph() {
   const getPlanStatus = (plan: BackupPlan) => {
     const runState = runStates.value[plan.id];
     if (runState && (runState.status === "running" || runState.status === "queued")) {
-      return `${runState.stage || "排队中"} ${runState.progress || 0}%`;
+      return `${runState.stage || t("octo.plan.queued")} ${runState.progress || 0}%`;
     }
     if (plan.lastStatus === "success") {
-      return "运行成功";
+      return t("octo.plan.runSuccess");
     }
     if (plan.lastStatus === "failed") {
-      return "运行失败";
+      return t("octo.plan.runFailed");
     }
-    return "未运行";
+    return t("octo.plan.notRun");
   };
   sources.value.forEach((source) => {
     const sourceIndex = sources.value.indexOf(source);
@@ -188,7 +188,7 @@ function makeGraph() {
         onDetail: () => {
           window.location.hash = `#/sys/repository/${repository.id}`;
         },
-        subPaths: plans.value.filter((plan) => plan.repositoryId === Number(repository.id)).map((plan) => ({ id: plan.id, path: plan.repoTag || "未设置标签" }))
+        subPaths: plans.value.filter((plan) => plan.repositoryId === Number(repository.id)).map((plan) => ({ id: plan.id, path: plan.repoTag || t("octo.plan.tagNotSet") }))
       },
       class: "flow-repository"
     });
@@ -210,7 +210,7 @@ function makeGraph() {
       position: { x: 410, y: planPositionY },
       data: {
         title: plan.name,
-        meta: "下次执行：" + (getCronNextTimes(plan.schedule, 1)[0] || "无"),
+        meta: t("octo.plan.nextRun") + (getCronNextTimes(plan.schedule, 1)[0] || t("octo.plan.noNextRun")),
         cron: plan.schedule,
         status: getPlanStatus(plan),
         kind: "plan",

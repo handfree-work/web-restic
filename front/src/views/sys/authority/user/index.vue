@@ -1,8 +1,8 @@
 <template>
   <fs-page>
-    <template #header
-      ><div class="title">{{ t("octo.user.title") }}</div></template
-    >
+    <template #header>
+      <div class="title">{{ t("octo.user.title") }}</div>
+    </template>
     <fs-crud ref="crudRef" v-bind="crudBinding" />
   </fs-page>
 </template>

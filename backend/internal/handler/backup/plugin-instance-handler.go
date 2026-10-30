@@ -102,15 +102,28 @@ func PluginInstancePluginInstanceCreate(s *svc.ServiceContext) func(fiber.Ctx, *
 }
 
 type pluginInstanceActionRequest struct {
-	Id     int64          `json:"id"`
-	Action string         `json:"action"`
-	Params map[string]any `json:"params"`
+	Form       map[string]any `json:"form"`
+	Params     map[string]any `json:"params"`
+	PluginName string         `json:"pluginName"`
+	PluginType string         `json:"pluginType"`
+	ActionName string         `json:"actionName"`
 }
 
+// PluginInstancePluginInstanceAction godoc
+// @Summary 执行插件 action
+// @Tags 插件
+// @Accept json
+// @Produce json
+// @Security bearerAuth
+// @Param request body pluginInstanceActionRequest true "插件表单与 action 参数"
+// @Success 200 {object} map[string]interface{}
+// @Router /api/plugin/instance/action [post]
 func PluginInstancePluginInstanceAction(s *svc.ServiceContext) func(fiber.Ctx, *pluginInstanceActionRequest) (any, error) {
 	return func(c fiber.Ctx, in *pluginInstanceActionRequest) (any, error) {
-		defer web_.AuditLog(c, fmt.Sprintf("执行插件操作(Id=%d, action=%v)", in.Id, in.Action))
-		return logic.NewPluginInstanceService(c.Context(), s).Action(in.Id, in.Action, in.Params)
+		defer web_.AuditLog(c, fmt.Sprintf("执行插件操作(plugin=%s, action=%s)", in.PluginName, in.ActionName))
+		return logic.NewPluginInstanceService(c.Context(), s).Action(logic.PluginInstanceActionInput{
+			Form: in.Form, Params: in.Params, PluginName: in.PluginName, PluginType: in.PluginType, ActionName: in.ActionName,
+		})
 	}
 }
 func PluginInstancePluginInstanceDelete(s *svc.ServiceContext) func(fiber.Ctx) (fiber.Map, error) {

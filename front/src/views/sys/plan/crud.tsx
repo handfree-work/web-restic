@@ -1,5 +1,6 @@
 import { AddReq, CreateCrudOptionsRet, DelReq, EditReq, dict } from "@fast-crud/fast-crud";
 import { createBackupPlan, deleteBackupPlan, getBackupPlanInfo, getBackupPlanPage, updateBackupPlan, type BackupPlan } from "./api";
+import { useI18n } from "/@/locales";
 function policyFromPlan(plan: BackupPlan) {
   return { ...plan, retentionPolicy: plan.keepPolicy || { type: "none", value: {} } };
 }
@@ -10,6 +11,7 @@ function planFromForm(form: any) {
   return result;
 }
 export default function (): CreateCrudOptionsRet<BackupPlan> {
+  const { t } = useI18n();
   return {
     crudOptions: {
       request: {
@@ -31,20 +33,24 @@ export default function (): CreateCrudOptionsRet<BackupPlan> {
       },
       columns: {
         id: { title: "Id", type: "text", form: { show: false } },
-        name: { title: "计划名称", type: "text", search: { show: true }, form: { helper: "备份计划名称", rules: [{ required: true, message: "请输入名称" }] } },
-        sourceId: { title: "数据资源", type: "text", form: { component: { name: "source-selector", vModel: "modelValue" }, helper: "备份数据来源", rules: [{ required: true, message: "请选择数据资源" }] } },
-        repositoryId: {
-          title: "存储仓库",
+        name: { title: t("octo.plan.name"), type: "text", search: { show: true }, form: { helper: t("octo.plan.nameHelper"), rules: [{ required: true, message: t("octo.plan.nameRequired") }] } },
+        sourceId: {
+          title: t("octo.plan.source"),
           type: "text",
-          form: { component: { name: "repository-selector", vModel: "modelValue" }, helper: "备份数据存储到哪个仓库", rules: [{ required: true, message: "请选择存储仓库" }] }
+          form: { component: { name: "source-selector", vModel: "modelValue" }, helper: t("octo.plan.sourceHelper"), rules: [{ required: true, message: t("octo.plan.sourceRequired") }] }
         },
-        repoTag: { title: "仓库标签", type: "text", form: { component: { placeholder: "可选，用于区分同一仓库中的备份" }, helper: "使用 Restic 标签区分备份计划" } },
+        repositoryId: {
+          title: t("octo.plan.repository"),
+          type: "text",
+          form: { component: { name: "repository-selector", vModel: "modelValue" }, helper: t("octo.plan.repositoryHelper"), rules: [{ required: true, message: t("octo.plan.repositoryRequired") }] }
+        },
+        repoTag: { title: t("octo.plan.repoTag"), type: "text", form: { component: { placeholder: t("octo.plan.repoTagPlaceholder") }, helper: t("octo.plan.repoTagHelper") } },
         retentionPolicy: {
-          title: "保留策略",
+          title: t("octo.plan.retention"),
           type: "text",
           form: {
             component: { name: "retention-policy", vModel: "modelValue" },
-            helper: "按 Restic 快照数量和周期清理，全部为 0 表示不启用",
+            helper: t("octo.plan.retentionHelper"),
             rules: [
               {
                 validator: (_rule: unknown, value: any) => {
@@ -54,15 +60,15 @@ export default function (): CreateCrudOptionsRet<BackupPlan> {
                   if (value.type === "time") {
                     const duration = value.value?.duration;
                     if (!duration) {
-                      return Promise.reject(new Error("按时间策略不能为空"));
+                      return Promise.reject(new Error(t("octo.plan.retentionTimeRequired")));
                     }
                     if (!/^\d+$/.test(String(duration).trim())) {
-                      return Promise.reject(new Error("请输入有效的时间，例如 30d 或 12h"));
+                      return Promise.reject(new Error(t("octo.plan.retentionDurationInvalid")));
                     }
                     return Promise.resolve();
                   }
                   if (!Object.values(value.value || {}).some((item) => Number(item || 0) > 0)) {
-                    return Promise.reject(new Error("按数量策略至少填写一个大于 0 的值"));
+                    return Promise.reject(new Error(t("octo.plan.retentionCountRequired")));
                   }
                   return Promise.resolve();
                 }
@@ -71,53 +77,53 @@ export default function (): CreateCrudOptionsRet<BackupPlan> {
           }
         },
         compression: {
-          title: "备份压缩",
+          title: t("octo.plan.compression"),
           type: "dict-select",
-          form: { helper: "Restic 压缩级别" },
+          form: { helper: t("octo.plan.compressionHelper") },
           dict: dict({
             data: [
-              { value: "auto", label: "自动" },
-              { value: "off", label: "关闭" },
-              { value: "max", label: "最大" }
+              { value: "auto", label: t("octo.plan.compressionOptions.auto") },
+              { value: "off", label: t("octo.plan.compressionOptions.off") },
+              { value: "max", label: t("octo.plan.compressionOptions.max") }
             ]
           })
         },
         schedule: {
-          title: "Cron 调度",
+          title: t("octo.plan.schedule"),
           type: "text",
           form: {
             component: { name: "cron-editor", vModel: "modelValue", allowEveryMin: true },
             rules: [
-              { required: true, message: "请选择 Cron 调度" },
-              { pattern: /^\S+(\s+\S+){4}$/, message: "请输入 5 段式 Cron 表达式" }
+              { required: true, message: t("octo.plan.scheduleRequired") },
+              { pattern: /^\S+(\s+\S+){4}$/, message: t("octo.plan.cronInvalid") }
             ]
           }
         },
         enabled: {
-          title: "计划启用",
+          title: t("octo.plan.enabled"),
           type: "dict-switch",
           column: { show: false },
           dict: dict({
             data: [
-              { value: true, label: "启用" },
-              { value: false, label: "禁用" }
+              { value: true, label: t("octo.plan.enableOptions.enabled") },
+              { value: false, label: t("octo.plan.enableOptions.disabled") }
             ]
           })
         },
         lastStatus: {
-          title: "运行状态",
+          title: t("octo.plan.runStatus"),
           type: "dict-select",
           dict: dict({
             data: [
-              { value: "pending", label: "待执行" },
-              { value: "running", label: "执行中" },
-              { value: "success", label: "成功" },
-              { value: "failed", label: "失败" }
+              { value: "pending", label: t("octo.plan.statuses.pending") },
+              { value: "running", label: t("octo.plan.statuses.running") },
+              { value: "success", label: t("octo.plan.statuses.success") },
+              { value: "failed", label: t("octo.plan.statuses.failed") }
             ]
           }),
           form: { show: false }
         },
-        createdAt: { title: "创建时间", type: "datetime", form: { show: false } }
+        createdAt: { title: t("octo.plan.createdAt"), type: "datetime", form: { show: false } }
       } as any,
       rowHandle: { fixed: "right" }
     }
