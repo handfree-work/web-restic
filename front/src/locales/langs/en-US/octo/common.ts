@@ -1,5 +1,4 @@
 export default {
-  sourceCodeLink: "OctoBack Source Code",
   required: "Required",
   no: "No",
   usera: "User",

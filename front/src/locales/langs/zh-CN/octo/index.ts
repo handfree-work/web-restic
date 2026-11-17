@@ -8,7 +8,7 @@ import audit from "./audit";
 import plan from "./plan";
 import planRuns from "./planRuns";
 import restoreTask from "./restoreTask";
-import about from "./about";
+import tutorial from "./tutorial";
 import error from "./error";
 import landing from "./landing";
 import nav from "./nav";
@@ -25,7 +25,7 @@ export default {
   plan,
   planRuns,
   restoreTask,
-  about,
+  tutorial,
   error,
   landing,
   nav,

@@ -1,12 +1,11 @@
 <script lang="ts" setup>
 import { BasicLayout, LockScreen, UserDropdown } from "/@/vben/layouts";
-import FsSourceLink from "./components/source-link/index.vue";
 import { computed } from "vue";
-import { VBEN_DOC_URL } from "/@/vben/constants";
-import { BookOpenText } from "/@/vben/icons";
+import { BookOpenText, Github } from "/@/vben/icons";
 import { preferences } from "/@/vben/preferences";
 import { useAccessStore } from "/@/vben/stores";
 import { openWindow } from "/@/vben/utils";
+import { useRouter } from "vue-router";
 
 import { $t } from "/@/vben/locales";
 import { useUserStore } from "/@/store/modules/user";
@@ -15,6 +14,7 @@ defineOptions({
 });
 const userStore = useUserStore();
 const accessStore = useAccessStore();
+const router = useRouter();
 //@ts-ignore
 const menus = computed(() => []);
 
@@ -35,8 +35,23 @@ async function handleLogout() {
     <template #lock-screen>
       <LockScreen :avatar @to-login="handleLogout" />
     </template>
-    <template #extra>
-      <FsSourceLink />
+    <template #header-right-14>
+      <a-button class="mr-1" @click="router.push('/tutorial')">
+        <template #icon><BookOpenText class="size-4" /></template>
+        新手教程
+      </a-button>
+    </template>
+    <template #header-right-15>
+      <a-tooltip title="GitHub 项目仓库">
+        <a
+          :href="preferences.copyright.companySiteLink"
+          aria-label="GitHub 项目仓库"
+          class="mr-1 inline-flex size-9 items-center justify-center rounded-md text-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+          rel="noreferrer"
+          target="_blank">
+          <Github class="size-4" />
+        </a>
+      </a-tooltip>
     </template>
   </BasicLayout>
 </template>
